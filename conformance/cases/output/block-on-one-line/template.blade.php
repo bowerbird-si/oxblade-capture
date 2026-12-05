@@ -1,1 +1,1 @@
-@capture($f) Hello, <b>{{ $n }}</b>! @endcapture {{ $f('x') }}
+@capture($f, $n) Hello, <b>{{ $n }}</b>! @endcapture {{ $f('x') }}

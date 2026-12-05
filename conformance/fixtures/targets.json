@@ -1,0 +1,26 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.4.27",
+        "packages": {
+            "laravel/framework": "v13.45.0",
+            "ryangjchandler/blade-capture-directive": "v1.1.1",
+            "spatie/laravel-package-tools": "1.93.3"
+        }
+    },
+    "group": "targets",
+    "cases": [
+        {
+            "id": "array-index-target",
+            "html": "A1\n\n            |        \n    B2\n\n            \n"
+        },
+        {
+            "id": "passed-into-an-include",
+            "html": "<p>inc /         \n    Hello, Inc!\n\n            </p>"
+        },
+        {
+            "id": "target-shadows-view-data",
+            "html": "B: Ada\n\n                    \nA:         \n    N1\n\n            \n"
+        }
+    ]
+}
