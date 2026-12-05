@@ -1,0 +1,4 @@
+@capture(f, n)
+    v{{ n }}
+@endcapture
+A: {{ if true { f(1) } else { 'no' } }}

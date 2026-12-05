@@ -1,0 +1,5 @@
+@capture(f)
+    [{{ if isset(later) { later } else { 'missing' } }}]
+@endcapture
+@let(later = 'now')
+{{ f() }}

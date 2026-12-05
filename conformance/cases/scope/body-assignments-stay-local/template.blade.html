@@ -1,0 +1,8 @@
+@capture(c, n)
+    @let(doubled = n * 2)
+    {{ doubled }}
+@endcapture
+
+A: {{ c(2) }}
+B: {{ c(3) }}
+C: {{ if isset(doubled) { 'leaked' } else { 'local' } }}
