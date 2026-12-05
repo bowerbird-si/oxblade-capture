@@ -1,0 +1,20 @@
+[package]
+name = "oxblade-capture"
+description = "Rust port of ryangjchandler/blade-capture-directive: inline, reusable partials for oxblade: @capture stores a block in a variable and @endcapture closes it, and the variable is called later with arguments."
+documentation = "https://docs.rs/oxblade-capture"
+readme = "README.md"
+keywords = ["oxblade-capture", "blade-capture-direct", "ryangjchandler"]
+categories = ["web-programming"]
+include = ["src/**", "examples/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

@@ -1,0 +1,13 @@
+{
+    "name": "bowerbird-si/oxblade-capture-conformance",
+    "description": "The PHP oracle for oxblade-capture's conformance fixtures.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "ryangjchandler/blade-capture-directive": "v1.1.1"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
