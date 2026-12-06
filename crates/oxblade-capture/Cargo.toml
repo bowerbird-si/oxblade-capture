@@ -1,9 +1,9 @@
 [package]
 name = "oxblade-capture"
-description = "Rust port of ryangjchandler/blade-capture-directive: inline, reusable partials for oxblade: @capture stores a block in a variable and @endcapture closes it, and the variable is called later with arguments."
+description = "Rust port of ryangjchandler/blade-capture-directive: `@capture` and `@endcapture` for oxblade, inline partials that a template stores in a variable and calls later with arguments. Community package, not affiliated with Laravel."
 documentation = "https://docs.rs/oxblade-capture"
 readme = "README.md"
-keywords = ["oxblade-capture", "blade-capture-direct", "ryangjchandler"]
+keywords = ["oxblade-capture", "blade", "capture", "ryangjchandler", "laravel"]
 categories = ["web-programming"]
 include = ["src/**", "examples/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
 version.workspace = true

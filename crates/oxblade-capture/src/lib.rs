@@ -1,4 +1,5 @@
-//! Rust port of ryangjchandler/blade-capture-directive: inline, reusable partials for oxblade: @capture stores a block in a variable and @endcapture closes it, and the variable is called later with arguments.
+//! Rust port of ryangjchandler/blade-capture-directive: `@capture` and `@endcapture` for oxblade, inline
+//! partials that a template stores in a variable and calls later with arguments.
 //!
 //! Upstream: <https://github.com/ryangjchandler/blade-capture-directive>
 //!

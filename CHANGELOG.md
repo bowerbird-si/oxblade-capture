@@ -9,3 +9,6 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 ### Added
 
 - The package scaffold.
+- The PHP parity oracle: 96 cases with the bytes or the error class Laravel 13.45 produces
+  through the PHP package, generated in the pinned PHP image, and the coverage matrix of every
+  upstream ability.
