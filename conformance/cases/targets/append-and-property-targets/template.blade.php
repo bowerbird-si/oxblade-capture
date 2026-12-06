@@ -1,0 +1,5 @@
+@php($o = new stdClass)
+@capture($list[], $n) L{{ $n }} @endcapture
+@capture($o->hello, $n) H{{ $n }} @endcapture
+A: {{ $list[0](1) }}
+B: {{ ($o->hello)(2) }}

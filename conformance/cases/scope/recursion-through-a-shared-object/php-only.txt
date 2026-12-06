@@ -1,0 +1,1 @@
+This case has no Rust Blade template: the PHP syntax has no equivalent here. parity.toml lists it under a `diverged` ability.

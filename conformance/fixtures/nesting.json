@@ -29,6 +29,14 @@
         {
             "id": "inner-capture-stays-inside-the-outer-body",
             "html": "i \n            \n\n            \nA: not-visible\n"
+        },
+        {
+            "id": "later-capture-is-not-in-the-snapshot",
+            "error": "ErrorException",
+            "message": "Undefined variable $b",
+            "warnings": [
+                "Undefined variable $b"
+            ]
         }
     ]
 }

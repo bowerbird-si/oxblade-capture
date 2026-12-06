@@ -26,7 +26,7 @@ outputs = ["conformance/fixtures"]
 
 [fixtures]
 # One case per directory under conformance/cases/<group>/<id>.
-count = 74
+count = 96
 source = "self"
 
 [parity]
@@ -38,7 +38,12 @@ verified = 2026-12-05
 # The directive needs an oxblade extension point that does not exist yet (oxblade#56), so no row
 # is covered today. `design/PLAN.md` has the build order.
 
-# ---- Registration and the two directive handlers ----------------------------------------------------------------
+# One row per upstream ability. A `tests` entry of the form conformance/fixtures/<group>.json#<id>
+# names PHP's evidence for the row. Rust tests join those entries when the row becomes `covered`.
+# The directive needs template closures in oxblade (oxblade#56), which are being built, so no row is
+# covered yet. `design/PLAN.md` has the build order.
+
+# ---- Registration and the directive handlers ---------------------------------------------------------------------
 
 [[ability]]
 id = "directive.capture"
@@ -72,6 +77,16 @@ tests = [
 ]
 
 [[ability]]
+id = "directive.word-boundary"
+upstream = "an @ that follows a word character is not a directive: Blade's \\B@ rule"
+status = "planned"
+core = false
+tests = [
+    "conformance/fixtures/directives.json#no-spaces",
+    "conformance/fixtures/nesting.json#adjacent-closers",
+]
+
+[[ability]]
 id = "directive.escaped"
 upstream = "@@capture and @verbatim leave the pair as text (Blade's own rules)"
 status = "planned"
@@ -87,16 +102,6 @@ upstream = "spaces between the name, the parentheses and the arguments"
 status = "planned"
 core = false
 tests = ["conformance/fixtures/directives.json#spaces-around-name-and-arguments"]
-
-[[ability]]
-id = "directive.word-boundary"
-upstream = "an @ that follows a word character is not a directive: Blade's \\B@ rule"
-status = "planned"
-core = false
-tests = [
-    "conformance/fixtures/directives.json#no-spaces",
-    "conformance/fixtures/nesting.json#adjacent-closers",
-]
 
 [[ability]]
 id = "directive.closer-arguments-ignored"
@@ -119,13 +124,6 @@ status = "planned"
 core = true
 tests = ["conformance/fixtures/directives.json#pair-defines-a-callable"]
 
-[[ability]]
-id = "container.alias"
-upstream = "extra.laravel.aliases.BladeCaptureDirective => RyanChandler\\BladeCaptureDirective\\Facades\\BladeCaptureDirective"
-status = "diverged"
-core = false
-reason = "The alias names a facade class the package does not ship, so it cannot resolve in PHP either. The port has no container alias; it has the registration function instead."
-
 # ---- BladeCaptureDirective::open ----------------------------------------------------------------------------------
 
 [[ability]]
@@ -147,51 +145,33 @@ core = true
 tests = [
     "conformance/fixtures/arguments.json#default-value",
     "conformance/fixtures/arguments.json#defaults-of-each-type",
+    "conformance/fixtures/arguments.json#default-with-nested-parentheses",
     "conformance/fixtures/arguments.json#default-with-comma-in-brackets",
+    "conformance/fixtures/arguments.json#default-with-quotes-comma-and-newline",
     "conformance/fixtures/arguments.json#required-after-default",
     "conformance/fixtures/calls.json#positional-arguments-fill-defaults",
 ]
 
 [[ability]]
 id = "arguments.trailing-comma"
-upstream = "a trailing comma after the target or the last parameter: @capture($hello,), @capture($hello, $name,)"
+upstream = "a trailing comma after the target or the last parameter, which the upstream tests cover in both forms"
 status = "planned"
-core = false
+core = true
 tests = [
     "conformance/fixtures/arguments.json#trailing-comma-without-parameters",
     "conformance/fixtures/arguments.json#trailing-comma-after-parameter",
 ]
 
 [[ability]]
-id = "arguments.default-parentheses"
-upstream = "parentheses inside a default value: Laravel's directive parser balances them"
-status = "planned"
-core = false
-tests = ["conformance/fixtures/arguments.json#default-with-nested-parentheses"]
-
-[[ability]]
 id = "arguments.default-expressions"
-upstream = "default values are PHP constant expressions: constants work and a function call is a fatal error"
+upstream = "default values are PHP constant expressions: literals, arrays and constants work; a call or a closure is a fatal error"
 status = "diverged"
 core = false
-reason = "PHP allows only constant expressions and stops with a fatal error on a call. The port evaluates the default as a Rust Blade expression on each call, in the scope captured at the definition. PHP constants such as PHP_EOL have no equivalent; write the value."
+reason = "PHP allows only constant expressions and stops with a fatal error on anything else. The port evaluates a default as a Rust Blade expression on each call, in the scope captured at the definition: literals, arrays and calls work, and a closure with several parameters is a compile error. PHP's own constants, such as PHP_EOL, have no equivalent; write the value."
 tests = [
     "conformance/fixtures/arguments.json#default-constant-expressions",
     "conformance/fixtures/arguments.json#default-calling-a-function",
-]
-
-# ---- BladeCaptureDirective::close ---------------------------------------------------------------------------------
-
-[[ability]]
-id = "close.output"
-upstream = "BladeCaptureDirective::close(): string: the closer returns the buffered body as an HtmlString and writes eight spaces"
-status = "planned"
-core = true
-tests = [
-    "conformance/fixtures/output.json#whitespace-around-the-block",
-    "conformance/fixtures/output.json#block-on-one-line",
-    "conformance/fixtures/output.json#empty-body",
-    "conformance/fixtures/output.json#crlf-line-endings",
+    "conformance/fixtures/arguments.json#default-closure-with-parameters",
 ]
 
 # ---- Calls --------------------------------------------------------------------------------------------------------
@@ -214,13 +194,14 @@ core = false
 tests = ["conformance/fixtures/calls.json#extra-arguments-ignored"]
 
 [[ability]]
-id = "call.too-few-arguments"
-upstream = "too few arguments raises ArgumentCountError"
+id = "call.effective-arity"
+upstream = "too few arguments raises ArgumentCountError; every position up to the last required parameter is mandatory, even after a default"
 status = "planned"
 core = true
 tests = [
     "conformance/fixtures/calls.json#too-few-arguments",
     "conformance/fixtures/calls.json#required-after-default-missing",
+    "conformance/fixtures/calls.json#required-after-default-none",
 ]
 
 [[ability]]
@@ -228,14 +209,16 @@ id = "call.named-arguments"
 upstream = "PHP 8 named arguments at the call: $hello(b: 'y')"
 status = "diverged"
 core = false
-reason = "Rust Blade expressions have no named arguments. Pass the arguments in order; the defaults fill the rest from the left."
+reason = "Not built in this port. Named arguments would need new expression grammar and evaluator rules. Pass the arguments in order; the defaults fill the rest from the left."
+tests = ["conformance/fixtures/calls.json#named-arguments"]
 
 [[ability]]
 id = "call.variadic"
 upstream = "a variadic parameter: @capture($f, ...$rest)"
 status = "diverged"
 core = false
-reason = "Rust closures have no variadic parameter. Pass a list and iterate it in the body."
+reason = "Not built in this port. Variadic binding is engine work that Rust Blade could add later. Pass a list and iterate it in the body."
+tests = ["conformance/fixtures/calls.json#variadic-parameter"]
 
 [[ability]]
 id = "call.parameter-named-args"
@@ -247,25 +230,34 @@ tests = ["conformance/fixtures/calls.json#parameter-named-args"]
 
 [[ability]]
 id = "call.typed-parameters"
-upstream = "parameter type declarations: int $n coerces a numeric string and raises TypeError for the rest"
+upstream = "parameter type declarations: int $n coerces a numeric string at the call and raises TypeError for the rest"
 status = "diverged"
 core = false
-reason = "Rust Blade has no parameter type declarations; template values are dynamic. A value of the wrong type fails in the expression that uses it."
+reason = "Not built in this port. Template values are dynamic, and type checks at a closure's boundary are engine work that Rust Blade could add later. A value of the wrong type fails in the expression that uses it."
+tests = [
+    "conformance/fixtures/calls.json#typed-parameter-accepts-coercible-value",
+    "conformance/fixtures/calls.json#typed-parameter-rejects-other-type",
+]
 
 [[ability]]
 id = "call.by-reference-parameters"
-upstream = "a by-reference parameter: &$x; a literal argument raises Error"
+upstream = "a by-reference parameter: &$x writes back to the caller's variable; a literal argument raises Error"
 status = "diverged"
 core = false
-reason = "Rust Blade expressions have no by-reference parameters. Return what the body computes, or use a helper."
+reason = "Not built in this port. Writing back to the caller is outside the template value model and needs its own migration path. Return what the body computes, or use a helper."
+tests = [
+    "conformance/fixtures/calls.json#by-reference-parameter",
+    "conformance/fixtures/calls.json#by-reference-parameter-with-literal",
+]
 
 [[ability]]
 id = "call.in-expressions"
-upstream = "calls inside echoes, conditions and assignments"
+upstream = "calls inside echoes, conditions, attribute values and assignments"
 status = "planned"
 core = true
 tests = [
     "conformance/fixtures/calls.json#call-inside-a-conditional-echo",
+    "conformance/fixtures/calls.json#call-as-a-condition",
     "conformance/fixtures/calls.json#call-result-stored-in-a-variable",
     "conformance/fixtures/escaping.json#call-inside-an-attribute",
 ]
@@ -291,7 +283,7 @@ tests = ["conformance/fixtures/scope.json#parameter-takes-precedence"]
 
 [[ability]]
 id = "scope.snapshot"
-upstream = "the scope is copied when the block runs (get_defined_vars()), so later changes and loop iterations are not seen"
+upstream = "the bindings are copied when the block runs (get_defined_vars()): later changes are not seen, and each loop iteration captures its own values"
 status = "planned"
 core = true
 tests = [
@@ -300,6 +292,33 @@ tests = [
     "conformance/fixtures/scope.json#captures-the-last-loop-iteration",
     "conformance/fixtures/scope.json#each-iteration-captures-its-own-values",
 ]
+
+[[ability]]
+id = "scope.snapshot-shallow"
+upstream = "the copy is of the bindings only: a PHP object is shared by handle, so a later change to it is seen, while an array is copied"
+status = "diverged"
+core = false
+reason = "PHP shares objects by handle and can observe a later mutation through the snapshot. Rust Blade values are data: the port copies the binding, so a map changed after the definition is not seen either."
+tests = ["conformance/fixtures/scope.json#snapshot-shares-objects-not-arrays"]
+
+[[ability]]
+id = "scope.definition-order"
+upstream = "the scope is copied before the target is assigned: a first capture cannot call itself, a redefinition can call the previous closure, and a later capture is not in the snapshot"
+status = "planned"
+core = false
+tests = [
+    "conformance/fixtures/scope.json#first-capture-cannot-call-itself",
+    "conformance/fixtures/scope.json#redefinition-can-call-the-previous",
+    "conformance/fixtures/nesting.json#later-capture-is-not-in-the-snapshot",
+]
+
+[[ability]]
+id = "scope.recursion"
+upstream = "a closure can call itself only when it reaches itself through a shared object"
+status = "diverged"
+core = false
+reason = "In PHP a capture recurses only through a shared object, because each definition copies the scope before later bindings exist, and PHP has no stack guard. Rust Blade has no shared objects, so the same template stops with an undefined-variable error. The engine's view depth limit bounds every other chain of calls."
+tests = ["conformance/fixtures/scope.json#recursion-through-a-shared-object"]
 
 [[ability]]
 id = "scope.body-assignments-local"
@@ -374,16 +393,19 @@ tests = [
 
 [[ability]]
 id = "escaping.print-without-call"
-upstream = "{{ $hello }} without a call raises TypeError: htmlspecialchars(): Argument #1 ($string) must be of type string, Closure given"
+upstream = "{{ $hello }} without a call raises TypeError and {!! $hello !!} raises Error: a Closure cannot be printed"
 status = "planned"
-core = true
-tests = ["conformance/fixtures/escaping.json#echo-without-a-call"]
+core = false
+tests = [
+    "conformance/fixtures/escaping.json#echo-without-a-call",
+    "conformance/fixtures/escaping.json#raw-echo-without-a-call",
+]
 
 # ---- Output and timing --------------------------------------------------------------------------------------------
 
 [[ability]]
 id = "capture.whitespace"
-upstream = "the compiled code's padding: eight spaces before the body, a newline and twelve spaces after it, eight spaces where @endcapture stands"
+upstream = "BladeCaptureDirective::close() returns the buffered body as an HtmlString: eight spaces before the body, a newline and twelve spaces after it, and eight spaces where @endcapture stands"
 status = "planned"
 core = true
 tests = [
@@ -399,10 +421,7 @@ id = "capture.deferred"
 upstream = "the body runs when the closure is called, not where the block stands"
 status = "planned"
 core = true
-tests = [
-    "conformance/fixtures/output.json#never-called-never-rendered",
-    "conformance/fixtures/calls.json#too-few-arguments",
-]
+tests = ["conformance/fixtures/output.json#never-called-never-rendered"]
 
 [[ability]]
 id = "capture.body-control-flow"
@@ -412,26 +431,52 @@ core = true
 tests = ["conformance/fixtures/output.json#control-flow-inside-the-body"]
 
 [[ability]]
-id = "capture.body-push"
-upstream = "@push inside the body runs on every call"
+id = "capture.body-stacks"
+upstream = "@push and @prepend inside the body run on every call; the body reads the stacks as they are at the call"
 status = "planned"
 core = false
-tests = ["conformance/fixtures/output.json#push-inside-the-body-runs-per-call"]
+tests = [
+    "conformance/fixtures/output.json#push-inside-the-body-runs-per-call",
+    "conformance/fixtures/output.json#prepend-inside-the-body",
+    "conformance/fixtures/output.json#body-reads-a-stack",
+]
 
 [[ability]]
 id = "capture.body-once"
-upstream = "@once inside the body runs on the first call"
+upstream = "@once inside the body runs on the first call, and an explicit key is shared with the caller"
 status = "planned"
 core = false
-tests = ["conformance/fixtures/output.json#once-inside-the-body-runs-on-the-first-call"]
+tests = [
+    "conformance/fixtures/output.json#once-inside-the-body-runs-on-the-first-call",
+    "conformance/fixtures/output.json#once-explicit-key-shared-with-the-caller",
+]
+
+[[ability]]
+id = "capture.body-include"
+upstream = "a captured body can include a view, which receives the captured arguments"
+status = "planned"
+core = false
+tests = ["conformance/fixtures/targets.json#body-includes-a-view"]
 
 [[ability]]
 id = "capture.body-section"
-upstream = "@section inside the body registers the section when the closure is called, for a later @yield in the same view"
+upstream = "@section inside the body registers the section at call time and @yield inside it reads the view's sections"
 status = "diverged"
 core = false
-reason = "oxblade renders a captured body in a renderer of its own, which starts with empty sections, so section and fragment directives inside a captured body are a compile error at their span. Laravel registers them on the view factory at call time. No other case and none of Filament's three captures needs it (oxblade design note, issue 56)."
-tests = ["conformance/fixtures/output.json#section-inside-the-body"]
+reason = "oxblade renders a captured body in a renderer of its own, which starts with empty sections, so section and fragment directives inside a captured body are a compile error at their span, and sections defined by a view included from the body do not reach the enclosing view. Laravel registers them on the view factory at call time. One other case and none of Filament's three captures needs it (oxblade design note, issue 56)."
+tests = [
+    "conformance/fixtures/output.json#section-inside-the-body",
+    "conformance/fixtures/output.json#section-read-inside-the-body",
+    "conformance/fixtures/output.json#fragment-inside-the-body",
+    "conformance/fixtures/output.json#include-with-section-inside-the-body",
+]
+
+[[ability]]
+id = "body.php-code"
+upstream = "PHP code inside a body can do anything PHP can: end the output buffer, write around the capture, or call any function"
+status = "diverged"
+core = false
+reason = "The body of a captured block is ordinary PHP in upstream, so it can bypass the buffer that captures it and write straight to the response. The port runs the body as Rust Blade only. PHP cannot record a fixture for this: the output escapes the oracle's result."
 
 # ---- Targets ------------------------------------------------------------------------------------------------------
 
@@ -443,19 +488,40 @@ core = true
 tests = ["conformance/fixtures/targets.json#target-shadows-view-data"]
 
 [[ability]]
-id = "target.array-index"
-upstream = "@capture($parts['a'], $n) assigns the closure into an array"
+id = "target.non-name"
+upstream = "the target is any PHP assignment target: an array entry, an append or an object property"
 status = "diverged"
 core = false
-reason = "The target is a name. To keep several closures in a map, capture each into a variable and build the map with @let."
-tests = ["conformance/fixtures/targets.json#array-index-target"]
+reason = "The target is a name. To keep closures in a map, capture each into a name and build the map with @let; to append, do the same with a list."
+tests = [
+    "conformance/fixtures/targets.json#array-index-target",
+    "conformance/fixtures/targets.json#append-and-property-targets",
+]
 
 [[ability]]
 id = "target.passed-on"
-upstream = "the closure is a value: it can be passed to an @include and called there"
+upstream = "the closure is a value: it can be passed to an @include, reaches an include without being passed, and is a component prop"
 status = "planned"
 core = true
-tests = ["conformance/fixtures/targets.json#passed-into-an-include"]
+tests = [
+    "conformance/fixtures/targets.json#passed-into-an-include",
+    "conformance/fixtures/targets.json#passes-implicitly-into-an-include",
+    "conformance/fixtures/targets.json#passed-to-a-component",
+]
+
+[[ability]]
+id = "target.in-container"
+upstream = "the closure can be stored in an array and called through its key"
+status = "planned"
+core = false
+tests = ["conformance/fixtures/targets.json#stored-in-a-map"]
+
+[[ability]]
+id = "target.include-boundary"
+upstream = "a capture defined in an included view does not exist in the view that included it"
+status = "planned"
+core = false
+tests = ["conformance/fixtures/targets.json#include-definition-does-not-leak"]
 
 # ---- Errors -------------------------------------------------------------------------------------------------------
 
@@ -475,10 +541,3 @@ tests = [
     "conformance/fixtures/errors.json#undefined-variable-in-a-called-body",
     "conformance/fixtures/output.json#never-called-never-rendered",
 ]
-
-[[ability]]
-id = "errors.recursion"
-upstream = "a capture that calls itself recurses until PHP runs out of stack"
-status = "diverged"
-core = false
-reason = "PHP has no stack guard for closures, so the process dies. The port stops with oxblade's view depth limit error, at the call that crossed it. PHP cannot record a fixture for this: the oracle process crashes."

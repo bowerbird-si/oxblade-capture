@@ -12,7 +12,7 @@
     "cases": [
         {
             "id": "body-echoes-still-escape",
-            "html": "A:         \n    O&#039;Reilly &amp; &lt;Sons&gt;\n\n            \n"
+            "html": "A:         \n    A &amp; B &lt;C&gt; &#039;D&#039; &quot;E&quot;\n\n            \n"
         },
         {
             "id": "call-inside-an-attribute",
@@ -22,6 +22,11 @@
             "id": "echo-without-a-call",
             "error": "TypeError",
             "message": "htmlspecialchars(): Argument #1 ($string) must be of type string, Closure given"
+        },
+        {
+            "id": "raw-echo-without-a-call",
+            "error": "Error",
+            "message": "Object of class Closure could not be converted to string"
         },
         {
             "id": "result-is-trusted-html",

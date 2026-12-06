@@ -1,0 +1,5 @@
+{
+  "mode": "error",
+  "phase": "render",
+  "contains": "too few arguments to `f`"
+}

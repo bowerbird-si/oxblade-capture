@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 /**
- * Renders one case with Laravel and ryangjchandler/blade-capture-directive. Called in its own PHP process by
- * generate.php, so a fatal error in one case cannot stop the run.
+ * Renders one case with Laravel and ryangjchandler/blade-capture-directive. generate.php runs each case in
+ * its own PHP process, so a fatal error in one case cannot stop the run.
  *
  * Usage: php render.php CASE_DIRECTORY
  *
  * Writes one JSON line to stdout: {"status": "ok", "warnings": [], "out": "<html>"} or
- * {"status": "<ExceptionClass>: <message>", "warnings": [], "out": ""}. A PHP fatal error (a compile error in
- * the compiled view) ends the process without that line; generate.php reads it from stderr.
+ * {"status": "<ExceptionClass>: <message>", "warnings": [], "out": ""}. A PHP fatal error, such as a
+ * compile error in the view, is reported by the shutdown function below with the class FatalError.
  */
 
 use Illuminate\Contracts\Console\Kernel;
@@ -35,6 +35,7 @@ ini_set('serialize_precision', '-1');
 ini_set('display_errors', 'stderr');
 ini_set('log_errors', '0');
 error_reporting(E_ALL);
+set_time_limit(60);
 
 // Every compiled view goes to a directory that is removed afterwards. Bootstrap and storage paths point
 // there too, because the package's service provider boots during bootstrap and reads `view.compiled`.
@@ -42,7 +43,10 @@ $compiled = sys_get_temp_dir().'/oxblade-capture-'.bin2hex(random_bytes(6));
 foreach (['/cache', '/storage/framework/views', '/storage/framework/cache/data', '/storage/logs'] as $sub) {
     mkdir($compiled.$sub, 0700, true);
 }
-register_shutdown_function(static function () use ($compiled): void {
+$remove = static function () use ($compiled): void {
+    if (! is_dir($compiled)) {
+        return;
+    }
     $items = new RecursiveIteratorIterator(
         new RecursiveDirectoryIterator($compiled, FilesystemIterator::SKIP_DOTS),
         RecursiveIteratorIterator::CHILD_FIRST,
@@ -51,6 +55,32 @@ register_shutdown_function(static function () use ($compiled): void {
         $item->isDir() ? rmdir($item->getPathname()) : unlink($item->getPathname());
     }
     rmdir($compiled);
+};
+register_shutdown_function($remove);
+
+// The compiled view's path and file name are random per run; keep them out of the fixtures.
+$clean = static fn (string $text): string => preg_replace(
+    '#<view>/storage/framework/views/[0-9a-f]{32}\.php#',
+    '<compiled>',
+    str_replace($compiled, '<view>', $text),
+);
+$report = static function (string $status, array $warnings, string $html) use ($clean): void {
+    echo json_encode([
+        'status' => $clean($status),
+        'warnings' => array_map($clean, $warnings),
+        'out' => $html,
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), "\n";
+};
+
+// A fatal error cannot be caught. This function runs before Laravel's own shutdown handler, which would
+// print a block for people instead, and reports the error as a result like any other.
+register_shutdown_function(static function () use ($report): void {
+    $error = error_get_last();
+    if ($error === null || ! in_array($error['type'], [E_ERROR, E_CORE_ERROR, E_COMPILE_ERROR, E_PARSE, E_USER_ERROR], true)) {
+        return;
+    }
+    $report('FatalError: '.$error['message'], [], '');
+    exit(0);
 });
 
 try {
@@ -75,7 +105,7 @@ try {
     if (! is_array($data)) {
         throw new InvalidArgumentException('data.json must hold a JSON object');
     }
-    // Partials and layouts the case includes, in a view directory of their own.
+    // Partials, layouts and anonymous components the template includes, in a view directory of their own.
     if (is_dir($case.'/views')) {
         config(['view.paths' => [$case.'/views']]);
     }
@@ -105,11 +135,4 @@ try {
     restore_error_handler();
 }
 
-// The compiled view's path is random per run; keep it out of the fixtures.
-$clean = static fn (string $text): string => str_replace($compiled, '<view>', $text);
-
-echo json_encode([
-    'status' => $clean($status),
-    'warnings' => array_map($clean, $warnings),
-    'out' => $html,
-], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), "\n";
+$report($status, $warnings, $html);

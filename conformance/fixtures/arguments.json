@@ -16,12 +16,17 @@
             "message": "Constant expression contains invalid operations"
         },
         {
+            "id": "default-closure-with-parameters",
+            "error": "FatalError",
+            "message": "Constant expression contains invalid operations"
+        },
+        {
             "id": "default-constant-expressions",
             "html": "[1|9223372036854775807|2]\n\n            \n"
         },
         {
             "id": "default-value",
-            "html": "Hello, Ryan!\n\n            \n        \n    Yo, Dan!\n\n            \n"
+            "html": "Hello, sky!\n\n            \n        \n    Yo, sea!\n\n            \n"
         },
         {
             "id": "default-with-comma-in-brackets",
@@ -30,6 +35,10 @@
         {
             "id": "default-with-nested-parentheses",
             "html": "[9]\n\n            \n"
+        },
+        {
+            "id": "default-with-quotes-comma-and-newline",
+            "html": "[x,y)|it&#039;s|two\nlines]\n\n            \n"
         },
         {
             "id": "defaults-of-each-type",
@@ -41,7 +50,7 @@
         },
         {
             "id": "one-parameter",
-            "html": "Hello, Ryan!\n\n            \n"
+            "html": "Hello, sky!\n\n            \n"
         },
         {
             "id": "required-after-default",
@@ -49,7 +58,7 @@
         },
         {
             "id": "trailing-comma-after-parameter",
-            "html": "Hello Ryan!\n\n            \n"
+            "html": "Hello sky!\n\n            \n"
         },
         {
             "id": "trailing-comma-without-parameters",

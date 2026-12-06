@@ -1,4 +1,5 @@
 @capture($f, &$x)
+    @php($x = $x * 2)
     [{{ $x }}]
 @endcapture
 @php($v = 1)

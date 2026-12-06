@@ -1,0 +1,5 @@
+@php($o = new stdClass)
+@capture($o->f, $n)
+    f{{ $n }}@if ($n > 0){{ ($o->f)($n - 1) }}@endif
+@endcapture
+A: {{ ($o->f)(3) }}

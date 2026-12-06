@@ -1,0 +1,5 @@
+{
+  "mode": "error",
+  "phase": "render",
+  "contains": "is not printed; call it"
+}

@@ -39,7 +39,7 @@
         },
         {
             "id": "pair-defines-a-callable",
-            "html": "A:         \n    Hello, Ada!\n\n            \n"
+            "html": "A:         \n    Hello, world!\n\n            \n"
         },
         {
             "id": "spaces-around-name-and-arguments",

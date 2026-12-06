@@ -20,7 +20,7 @@
         },
         {
             "id": "copy-taken-at-definition",
-            "html": "A:         \n    Hello, Ryan!\n\n            \nB: Taylor\n"
+            "html": "A:         \n    Hello, sky!\n\n            \nB: river\n"
         },
         {
             "id": "defined-in-a-child-view-visible-in-its-layout",
@@ -47,20 +47,40 @@
             "html": "[1/2:a=1]\n    \n            \n    \n                    \n            \n        [2/2:b=2]\n    \n            \n"
         },
         {
+            "id": "first-capture-cannot-call-itself",
+            "error": "ErrorException",
+            "message": "Undefined variable $f",
+            "warnings": [
+                "Undefined variable $f"
+            ]
+        },
+        {
             "id": "inherits-variables-defined-earlier",
-            "html": "Hello, Ryan!\n\n            \n"
+            "html": "Hello, sky!\n\n            \n"
         },
         {
             "id": "inherits-view-data",
-            "html": "Hello, Ada!\n\n            \n"
+            "html": "Hello, world!\n\n            \n"
         },
         {
             "id": "parameter-takes-precedence",
-            "html": "Hello, John!\n\n            \n"
+            "html": "Hello, ray!\n\n            \n"
+        },
+        {
+            "id": "recursion-through-a-shared-object",
+            "html": "A:         \n    f3        \n    f2        \n    f1        \n    f0\n            \n            \n            \n            \n"
+        },
+        {
+            "id": "redefinition-can-call-the-previous",
+            "html": "A:         \n    [prev:          one \n            ]\n\n            \n"
         },
         {
             "id": "redefinition-last-wins",
             "html": "A:          one \n            \n\n                    \nB:          two \n            \n"
+        },
+        {
+            "id": "snapshot-shares-objects-not-arrays",
+            "html": "[obj=2|arr=1]\n\n            \n"
         },
         {
             "id": "variable-named-args-is-shadowed",

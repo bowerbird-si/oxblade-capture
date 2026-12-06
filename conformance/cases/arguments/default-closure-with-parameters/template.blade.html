@@ -1,0 +1,5 @@
+@capture(f, g = |a, b| a)
+    [{{ g(1, 2) }}]
+@endcapture
+
+{{ f() }}
