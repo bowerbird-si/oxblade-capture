@@ -2,7 +2,7 @@
 
 inline, reusable partials for oxblade: @capture stores a block in a variable and @endcapture closes it, and the variable is called later with arguments.
 
-This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/20bae50ff528a04c8f11b943d0d52dbf24b9e2d8/STANDARDS.md)
+This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/2db68313b812d75de3931337e05a6d81c6f70fd7/STANDARDS.md)
 at the kit commit pinned in `kit.toml`. The skills in `.agents/skills/` teach the workflows; read the
 matching one before you start:
 
