@@ -97,8 +97,7 @@ fn a_capture_passed_to_an_included_view() {
 #[test]
 fn the_cookbook_shows_these_templates() {
     let docs =
-        fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/cookbook.md"))
-            .unwrap();
+        fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/cookbook.md")).unwrap();
     for template in [ROW, BADGE, MAP, CARD] {
         assert!(docs.contains(template), "docs/cookbook.md lacks {template:?}");
     }

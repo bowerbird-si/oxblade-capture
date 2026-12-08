@@ -18,12 +18,12 @@ the whitespace.
 
 ## Dependency: template closures in oxblade
 
-oxblade 0.3.3 has no extension point that turns a block into a callable value. Regions compile a body to a
-sub-program and render it in place; block directives render their body before the callback runs. The gap is
+oxblade 0.3.3 had no extension point that turns a block into a callable value. Regions compile a body to a
+sub-program and render it in place; block directives render their body before the callback runs. The gap was
 [bowerbird-si/oxblade#56](https://github.com/bowerbird-si/oxblade/issues/56). Its design record is
-`design/decisions/issue-56-template-closures.md` in oxblade (merged on 5 December 2026), and this session
-builds the implementation as its own pull request on oxblade `main`, for oxblade 0.3.4. The package builds on
-the released version, never on a branch.
+`design/decisions/issue-56-template-closures.md` in oxblade (merged on 5 December 2026), and the engine work
+merged as [bowerbird-si/oxblade#142](https://github.com/bowerbird-si/oxblade/pull/142). The package builds on
+the first oxblade release that includes it.
 
 Decisions the oxblade owner took on the design:
 
@@ -53,8 +53,8 @@ Two rules the engine's tests must pin down:
 - **The closer keeps Laravel's policy.** `@endcapture(1,2)` is accepted and the arguments are dropped, where a
   region closer rejects them.
 
-Until oxblade 0.3.4 is released, nothing in `crates/` registers the directive. The oracle and the matrix are
-ready.
+The engine work is merged. Until its release is on crates.io, the crate's dependency points at the engine's
+`main`, and the release pull request switches it to the version.
 
 ## Template syntax
 
@@ -96,15 +96,20 @@ argument, in the scope captured at the definition. Defaults do not see other par
 
 Laravel's compiled directive writes fixed padding, and the port reproduces it byte for byte:
 
-- eight spaces before the body;
-- a newline and twelve spaces after the body;
-- eight spaces where `@endcapture` stands.
+- eight spaces before the body, on every call;
+- a newline and twelve spaces after the body, on every call;
+- a newline and twelve spaces before the opener's PHP, and eight spaces after the closer's PHP.
 
-The package passes the first two to the engine as the closure's lead and trail text and writes the third
-where the block stands. The opener and the closer keep the newline that follows them, and the body is the
-text between the two directives, byte for byte.
+Nothing else is written between the opener and the closer: the body is not rendered where the block stands.
+The package passes the first two to the engine as the closure's lead and trail text and writes a newline and
+twenty spaces where the block stands. The opener and the closer keep the newline that follows them, and the
+body is the text between the two directives, byte for byte.
 
-## Public API (planned)
+The first implementation wrote only eight spaces at the opener. Nine cases put a block where text follows
+it, inside a loop, a section or another block, and showed the missing newline and twelve spaces: upstream's
+strings open with `\n            <?php`, which PHP prints before the opener's code runs.
+
+## Public API
 
 | Item | Upstream equivalent |
 | --- | --- |
