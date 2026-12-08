@@ -30,27 +30,24 @@ count = 96
 source = "self"
 
 [parity]
-level = "partial"
-verified = 2026-12-05
+level = "full"
+verified = 2026-12-08
 
 # One row per upstream ability. A `tests` entry of the form conformance/fixtures/<group>.json#<id>
-# names PHP's evidence for the row. Rust tests join those entries when the row becomes `covered`.
-# The directive needs an oxblade extension point that does not exist yet (oxblade#56), so no row
-# is covered today. `design/PLAN.md` has the build order.
-
-# One row per upstream ability. A `tests` entry of the form conformance/fixtures/<group>.json#<id>
-# names PHP's evidence for the row. Rust tests join those entries when the row becomes `covered`.
-# The directive needs template closures in oxblade (oxblade#56), which are being built, so no row is
-# covered yet. `design/PLAN.md` has the build order.
+# names PHP's evidence for the row; the other entries name the Rust tests that check the port
+# against it. The twelve `diverged` rows are the recorded differences from PHP.
 
 # ---- Registration and the directive handlers ---------------------------------------------------------------------
 
 [[ability]]
 id = "directive.capture"
 upstream = "Blade::directive('capture', fn ($expression) => BladeCaptureDirective::open($expression))"
-status = "planned"
+status = "covered"
 core = true
 tests = [
+    "crates/oxblade-capture/src/lib.rs::the_pair_renders_laravel_s_bytes",
+    "crates/oxblade-capture/tests/conformance.rs::directives_pair_defines_a_callable",
+    "crates/oxblade-capture/tests/conformance.rs::directives_closer_on_next_line_after_opener",
     "conformance/fixtures/directives.json#pair-defines-a-callable",
     "conformance/fixtures/directives.json#closer-on-next-line-after-opener",
 ]
@@ -58,9 +55,12 @@ tests = [
 [[ability]]
 id = "directive.endcapture"
 upstream = "Blade::directive('endcapture', fn () => BladeCaptureDirective::close())"
-status = "planned"
+status = "covered"
 core = true
 tests = [
+    "crates/oxblade-capture/tests/conformance.rs::directives_closer_on_next_line_after_opener",
+    "crates/oxblade-capture/tests/conformance.rs::directives_unclosed_block",
+    "crates/oxblade-capture/tests/conformance.rs::directives_closer_without_opener",
     "conformance/fixtures/directives.json#closer-on-next-line-after-opener",
     "conformance/fixtures/directives.json#unclosed-block",
     "conformance/fixtures/directives.json#closer-without-opener",
@@ -69,9 +69,11 @@ tests = [
 [[ability]]
 id = "directive.case-sensitive"
 upstream = "Laravel matches custom directive names case-sensitively"
-status = "planned"
+status = "covered"
 core = false
 tests = [
+    "crates/oxblade-capture/tests/conformance.rs::directives_uppercase_names_stay_literal",
+    "crates/oxblade-capture/tests/conformance.rs::directives_uppercase_opener_breaks_the_closer",
     "conformance/fixtures/directives.json#uppercase-names-stay-literal",
     "conformance/fixtures/directives.json#uppercase-opener-breaks-the-closer",
 ]
@@ -79,9 +81,11 @@ tests = [
 [[ability]]
 id = "directive.word-boundary"
 upstream = "an @ that follows a word character is not a directive: Blade's \\B@ rule"
-status = "planned"
+status = "covered"
 core = false
 tests = [
+    "crates/oxblade-capture/tests/conformance.rs::directives_no_spaces",
+    "crates/oxblade-capture/tests/conformance.rs::nesting_adjacent_closers",
     "conformance/fixtures/directives.json#no-spaces",
     "conformance/fixtures/nesting.json#adjacent-closers",
 ]
@@ -89,9 +93,11 @@ tests = [
 [[ability]]
 id = "directive.escaped"
 upstream = "@@capture and @verbatim leave the pair as text (Blade's own rules)"
-status = "planned"
+status = "covered"
 core = false
 tests = [
+    "crates/oxblade-capture/tests/conformance.rs::directives_escaped_directives_stay_literal",
+    "crates/oxblade-capture/tests/conformance.rs::directives_verbatim_keeps_the_directives",
     "conformance/fixtures/directives.json#escaped-directives-stay-literal",
     "conformance/fixtures/directives.json#verbatim-keeps-the-directives",
 ]
@@ -99,39 +105,57 @@ tests = [
 [[ability]]
 id = "directive.spaces"
 upstream = "spaces between the name, the parentheses and the arguments"
-status = "planned"
+status = "covered"
 core = false
-tests = ["conformance/fixtures/directives.json#spaces-around-name-and-arguments"]
+tests = [
+    "crates/oxblade-capture/tests/conformance.rs::directives_spaces_around_name_and_arguments",
+    "conformance/fixtures/directives.json#spaces-around-name-and-arguments",
+]
 
 [[ability]]
 id = "directive.closer-arguments-ignored"
 upstream = "@endcapture(1,2): the closer's handler takes no argument, so Laravel drops what it is given"
-status = "planned"
+status = "covered"
 core = false
-tests = ["conformance/fixtures/directives.json#closer-ignores-arguments"]
+tests = [
+    "crates/oxblade-capture/tests/conformance.rs::directives_closer_ignores_arguments",
+    "conformance/fixtures/directives.json#closer-ignores-arguments",
+]
 
 [[ability]]
 id = "directive.no-parentheses"
 upstream = "@capture without parentheses: Laravel passes an empty expression and the compiled view fails to parse"
-status = "planned"
+status = "covered"
 core = false
-tests = ["conformance/fixtures/directives.json#opener-without-parentheses"]
+tests = [
+    "crates/oxblade-capture/tests/conformance.rs::directives_opener_without_parentheses",
+    "conformance/fixtures/directives.json#opener-without-parentheses",
+]
 
 [[ability]]
 id = "provider.registration"
 upstream = "BladeCaptureDirectiveServiceProvider: Composer discovery registers both directives when the package boots"
-status = "planned"
+status = "covered"
 core = true
-tests = ["conformance/fixtures/directives.json#pair-defines-a-callable"]
+tests = [
+    "crates/oxblade-capture/src/lib.rs::the_pair_renders_laravel_s_bytes",
+    "crates/oxblade-capture/tests/laravel.rs::the_provider_registers_the_directive_pair",
+    "crates/oxblade-capture/tests/conformance.rs::directives_pair_defines_a_callable",
+    "conformance/fixtures/directives.json#pair-defines-a-callable",
+]
 
 # ---- BladeCaptureDirective::open ----------------------------------------------------------------------------------
 
 [[ability]]
 id = "open.expression"
 upstream = "BladeCaptureDirective::open(string $expression): string: the first comma splits the target from the parameter list"
-status = "planned"
+status = "covered"
 core = true
 tests = [
+    "crates/oxblade-capture/tests/conformance.rs::arguments_no_parameters",
+    "crates/oxblade-capture/tests/conformance.rs::arguments_one_parameter",
+    "crates/oxblade-capture/tests/conformance.rs::arguments_default_value",
+    "crates/oxblade-capture/src/header.rs::reads_the_target_and_its_parameters",
     "conformance/fixtures/arguments.json#no-parameters",
     "conformance/fixtures/arguments.json#one-parameter",
     "conformance/fixtures/arguments.json#default-value",
@@ -140,9 +164,17 @@ tests = [
 [[ability]]
 id = "arguments.defaults"
 upstream = "parameters may have default values, like a function's: $greeting = 'Hello'"
-status = "planned"
+status = "covered"
 core = true
 tests = [
+    "crates/oxblade-capture/tests/conformance.rs::arguments_default_value",
+    "crates/oxblade-capture/tests/conformance.rs::arguments_defaults_of_each_type",
+    "crates/oxblade-capture/tests/conformance.rs::arguments_default_with_nested_parentheses",
+    "crates/oxblade-capture/tests/conformance.rs::arguments_default_with_comma_in_brackets",
+    "crates/oxblade-capture/tests/conformance.rs::arguments_default_with_quotes_comma_and_newline",
+    "crates/oxblade-capture/tests/conformance.rs::arguments_required_after_default",
+    "crates/oxblade-capture/tests/conformance.rs::calls_positional_arguments_fill_defaults",
+    "crates/oxblade-capture/src/header.rs::splits_at_top_level_commas_only",
     "conformance/fixtures/arguments.json#default-value",
     "conformance/fixtures/arguments.json#defaults-of-each-type",
     "conformance/fixtures/arguments.json#default-with-nested-parentheses",
@@ -155,9 +187,12 @@ tests = [
 [[ability]]
 id = "arguments.trailing-comma"
 upstream = "a trailing comma after the target or the last parameter, which the upstream tests cover in both forms"
-status = "planned"
+status = "covered"
 core = true
 tests = [
+    "crates/oxblade-capture/tests/conformance.rs::arguments_trailing_comma_without_parameters",
+    "crates/oxblade-capture/tests/conformance.rs::arguments_trailing_comma_after_parameter",
+    "crates/oxblade-capture/src/header.rs::accepts_a_trailing_comma_and_no_parameters",
     "conformance/fixtures/arguments.json#trailing-comma-without-parameters",
     "conformance/fixtures/arguments.json#trailing-comma-after-parameter",
 ]
@@ -169,6 +204,9 @@ status = "diverged"
 core = false
 reason = "PHP allows only constant expressions and stops with a fatal error on anything else. The port evaluates a default as a Rust Blade expression on each call, in the scope captured at the definition: literals, arrays and calls work, and a closure with several parameters is a compile error. PHP's own constants, such as PHP_EOL, have no equivalent; write the value."
 tests = [
+    "crates/oxblade-capture/tests/conformance.rs::arguments_default_calling_a_function",
+    "crates/oxblade-capture/tests/conformance.rs::arguments_default_closure_with_parameters",
+    "crates/oxblade-capture/src/header.rs::rejects_a_closure_with_several_parameters_as_a_default",
     "conformance/fixtures/arguments.json#default-constant-expressions",
     "conformance/fixtures/arguments.json#default-calling-a-function",
     "conformance/fixtures/arguments.json#default-closure-with-parameters",
@@ -179,9 +217,11 @@ tests = [
 [[ability]]
 id = "call.positional"
 upstream = "calling the closure with positional arguments"
-status = "planned"
+status = "covered"
 core = true
 tests = [
+    "crates/oxblade-capture/tests/conformance.rs::arguments_one_parameter",
+    "crates/oxblade-capture/tests/conformance.rs::calls_positional_arguments_fill_defaults",
     "conformance/fixtures/arguments.json#one-parameter",
     "conformance/fixtures/calls.json#positional-arguments-fill-defaults",
 ]
@@ -189,16 +229,22 @@ tests = [
 [[ability]]
 id = "call.extra-arguments-ignored"
 upstream = "extra arguments are ignored, as for any PHP function"
-status = "planned"
+status = "covered"
 core = false
-tests = ["conformance/fixtures/calls.json#extra-arguments-ignored"]
+tests = [
+    "crates/oxblade-capture/tests/conformance.rs::calls_extra_arguments_ignored",
+    "conformance/fixtures/calls.json#extra-arguments-ignored",
+]
 
 [[ability]]
 id = "call.effective-arity"
 upstream = "too few arguments raises ArgumentCountError; every position up to the last required parameter is mandatory, even after a default"
-status = "planned"
+status = "covered"
 core = true
 tests = [
+    "crates/oxblade-capture/tests/conformance.rs::calls_too_few_arguments",
+    "crates/oxblade-capture/tests/conformance.rs::calls_required_after_default_missing",
+    "crates/oxblade-capture/tests/conformance.rs::calls_required_after_default_none",
     "conformance/fixtures/calls.json#too-few-arguments",
     "conformance/fixtures/calls.json#required-after-default-missing",
     "conformance/fixtures/calls.json#required-after-default-none",
@@ -226,7 +272,10 @@ upstream = "a parameter named $args: PHP stops with 'Cannot use lexical variable
 status = "diverged"
 core = false
 reason = "Upstream stores the captured scope in a variable called $args, so a parameter of that name is a fatal error. The port has no hidden variable, so `args` is an ordinary parameter name."
-tests = ["conformance/fixtures/calls.json#parameter-named-args"]
+tests = [
+    "crates/oxblade-capture/tests/conformance.rs::calls_parameter_named_args",
+    "conformance/fixtures/calls.json#parameter-named-args",
+]
 
 [[ability]]
 id = "call.typed-parameters"
@@ -253,9 +302,13 @@ tests = [
 [[ability]]
 id = "call.in-expressions"
 upstream = "calls inside echoes, conditions, attribute values and assignments"
-status = "planned"
+status = "covered"
 core = true
 tests = [
+    "crates/oxblade-capture/tests/conformance.rs::calls_call_inside_a_conditional_echo",
+    "crates/oxblade-capture/tests/conformance.rs::calls_call_as_a_condition",
+    "crates/oxblade-capture/tests/conformance.rs::calls_call_result_stored_in_a_variable",
+    "crates/oxblade-capture/tests/conformance.rs::escaping_call_inside_an_attribute",
     "conformance/fixtures/calls.json#call-inside-a-conditional-echo",
     "conformance/fixtures/calls.json#call-as-a-condition",
     "conformance/fixtures/calls.json#call-result-stored-in-a-variable",
@@ -267,9 +320,11 @@ tests = [
 [[ability]]
 id = "scope.inherit"
 upstream = "a captured block inherits the parent scope: view data and variables defined earlier"
-status = "planned"
+status = "covered"
 core = true
 tests = [
+    "crates/oxblade-capture/tests/conformance.rs::scope_inherits_view_data",
+    "crates/oxblade-capture/tests/conformance.rs::scope_inherits_variables_defined_earlier",
     "conformance/fixtures/scope.json#inherits-view-data",
     "conformance/fixtures/scope.json#inherits-variables-defined-earlier",
 ]
@@ -277,16 +332,23 @@ tests = [
 [[ability]]
 id = "scope.parameter-precedence"
 upstream = "a parameter with the same name as a variable in the inherited scope takes precedence"
-status = "planned"
+status = "covered"
 core = true
-tests = ["conformance/fixtures/scope.json#parameter-takes-precedence"]
+tests = [
+    "crates/oxblade-capture/tests/conformance.rs::scope_parameter_takes_precedence",
+    "conformance/fixtures/scope.json#parameter-takes-precedence",
+]
 
 [[ability]]
 id = "scope.snapshot"
 upstream = "the bindings are copied when the block runs (get_defined_vars()): later changes are not seen, and each loop iteration captures its own values"
-status = "planned"
+status = "covered"
 core = true
 tests = [
+    "crates/oxblade-capture/tests/conformance.rs::scope_copy_taken_at_definition",
+    "crates/oxblade-capture/tests/conformance.rs::scope_variables_defined_later_are_not_captured",
+    "crates/oxblade-capture/tests/conformance.rs::scope_captures_the_last_loop_iteration",
+    "crates/oxblade-capture/tests/conformance.rs::scope_each_iteration_captures_its_own_values",
     "conformance/fixtures/scope.json#copy-taken-at-definition",
     "conformance/fixtures/scope.json#variables-defined-later-are-not-captured",
     "conformance/fixtures/scope.json#captures-the-last-loop-iteration",
@@ -299,14 +361,20 @@ upstream = "the copy is of the bindings only: a PHP object is shared by handle, 
 status = "diverged"
 core = false
 reason = "PHP shares objects by handle and can observe a later mutation through the snapshot. Rust Blade values are data: the port copies the binding, so a map changed after the definition is not seen either."
-tests = ["conformance/fixtures/scope.json#snapshot-shares-objects-not-arrays"]
+tests = [
+    "crates/oxblade-capture/tests/conformance.rs::scope_snapshot_shares_objects_not_arrays",
+    "conformance/fixtures/scope.json#snapshot-shares-objects-not-arrays",
+]
 
 [[ability]]
 id = "scope.definition-order"
 upstream = "the scope is copied before the target is assigned: a first capture cannot call itself, a redefinition can call the previous closure, and a later capture is not in the snapshot"
-status = "planned"
+status = "covered"
 core = false
 tests = [
+    "crates/oxblade-capture/tests/conformance.rs::scope_first_capture_cannot_call_itself",
+    "crates/oxblade-capture/tests/conformance.rs::scope_redefinition_can_call_the_previous",
+    "crates/oxblade-capture/tests/conformance.rs::nesting_later_capture_is_not_in_the_snapshot",
     "conformance/fixtures/scope.json#first-capture-cannot-call-itself",
     "conformance/fixtures/scope.json#redefinition-can-call-the-previous",
     "conformance/fixtures/nesting.json#later-capture-is-not-in-the-snapshot",
@@ -317,22 +385,33 @@ id = "scope.recursion"
 upstream = "a closure can call itself only when it reaches itself through a shared object"
 status = "diverged"
 core = false
-reason = "In PHP a capture recurses only through a shared object, because each definition copies the scope before later bindings exist, and PHP has no stack guard. Rust Blade has no shared objects, so the same template stops with an undefined-variable error. The engine's view depth limit bounds every other chain of calls."
-tests = ["conformance/fixtures/scope.json#recursion-through-a-shared-object"]
+reason = "In PHP a capture recurses only through a shared object, because each definition copies the scope before later bindings exist, and PHP has no stack guard. Rust Blade has no shared objects, so the same template stops when the body calls the name it does not have. The engine's view depth limit bounds every other chain of calls."
+tests = [
+    "crates/oxblade-capture/tests/conformance.rs::scope_first_capture_cannot_call_itself",
+    "conformance/fixtures/scope.json#recursion-through-a-shared-object",
+]
 
 [[ability]]
 id = "scope.body-assignments-local"
 upstream = "variables assigned inside the body exist for that call only"
-status = "planned"
+status = "covered"
 core = false
-tests = ["conformance/fixtures/scope.json#body-assignments-stay-local"]
+tests = [
+    "crates/oxblade-capture/tests/conformance.rs::scope_body_assignments_stay_local",
+    "conformance/fixtures/scope.json#body-assignments-stay-local",
+]
 
 [[ability]]
 id = "scope.function-scope"
 upstream = "the variable exists for the rest of the view, including after the @if, @foreach, @once or @section block it was defined in, and in the layout"
-status = "planned"
+status = "covered"
 core = true
 tests = [
+    "crates/oxblade-capture/tests/conformance.rs::scope_defined_in_if_visible_after",
+    "crates/oxblade-capture/tests/conformance.rs::scope_defined_in_foreach_visible_after",
+    "crates/oxblade-capture/tests/conformance.rs::scope_defined_in_once_visible_after",
+    "crates/oxblade-capture/tests/conformance.rs::scope_defined_in_section_visible_after",
+    "crates/oxblade-capture/tests/conformance.rs::scope_defined_in_a_child_view_visible_in_its_layout",
     "conformance/fixtures/scope.json#defined-in-if-visible-after",
     "conformance/fixtures/scope.json#defined-in-foreach-visible-after",
     "conformance/fixtures/scope.json#defined-in-once-visible-after",
@@ -343,9 +422,12 @@ tests = [
 [[ability]]
 id = "scope.redefinition"
 upstream = "a second @capture with the same target replaces the first"
-status = "planned"
+status = "covered"
 core = false
-tests = ["conformance/fixtures/scope.json#redefinition-last-wins"]
+tests = [
+    "crates/oxblade-capture/tests/conformance.rs::scope_redefinition_last_wins",
+    "conformance/fixtures/scope.json#redefinition-last-wins",
+]
 
 [[ability]]
 id = "scope.variable-named-args"
@@ -353,16 +435,23 @@ upstream = "a view variable named $args is shadowed inside every captured block 
 status = "diverged"
 core = false
 reason = "Upstream's implementation copies the scope into a variable called $args, which hides a view variable of that name and fails when printed. The port has no hidden variable: the view's `args` stays visible."
-tests = ["conformance/fixtures/scope.json#variable-named-args-is-shadowed"]
+tests = [
+    "crates/oxblade-capture/tests/conformance.rs::scope_variable_named_args_is_shadowed",
+    "conformance/fixtures/scope.json#variable-named-args-is-shadowed",
+]
 
 # ---- Nesting ------------------------------------------------------------------------------------------------------
 
 [[ability]]
 id = "nesting.blocks"
 upstream = "a captured block inside another; the inner one is created again by every call of the outer one"
-status = "planned"
+status = "covered"
 core = true
 tests = [
+    "crates/oxblade-capture/tests/conformance.rs::nesting_inner_capture_created_per_outer_call",
+    "crates/oxblade-capture/tests/conformance.rs::nesting_inner_capture_stays_inside_the_outer_body",
+    "crates/oxblade-capture/tests/conformance.rs::nesting_body_calls_another_capture",
+    "crates/oxblade-capture/tests/conformance.rs::nesting_captured_in_one_loop_called_in_another",
     "conformance/fixtures/nesting.json#inner-capture-created-per-outer-call",
     "conformance/fixtures/nesting.json#inner-capture-stays-inside-the-outer-body",
     "conformance/fixtures/nesting.json#body-calls-another-capture",
@@ -374,9 +463,11 @@ tests = [
 [[ability]]
 id = "escaping.result-is-html"
 upstream = "a call returns an Illuminate\\Support\\HtmlString, so {{ $hello('x') }} and {!! $hello('x') !!} print the body's markup unescaped"
-status = "planned"
+status = "covered"
 core = true
 tests = [
+    "crates/oxblade-capture/tests/conformance.rs::escaping_result_is_trusted_html",
+    "crates/oxblade-capture/tests/conformance.rs::escaping_call_inside_an_attribute",
     "conformance/fixtures/escaping.json#result-is-trusted-html",
     "conformance/fixtures/escaping.json#call-inside-an-attribute",
 ]
@@ -384,9 +475,11 @@ tests = [
 [[ability]]
 id = "escaping.body-echoes"
 upstream = "{{ }} inside the body escapes, as anywhere else"
-status = "planned"
+status = "covered"
 core = true
 tests = [
+    "crates/oxblade-capture/tests/conformance.rs::escaping_body_echoes_still_escape",
+    "crates/oxblade-capture/tests/conformance.rs::escaping_result_is_trusted_html",
     "conformance/fixtures/escaping.json#body-echoes-still-escape",
     "conformance/fixtures/escaping.json#result-is-trusted-html",
 ]
@@ -394,9 +487,11 @@ tests = [
 [[ability]]
 id = "escaping.print-without-call"
 upstream = "{{ $hello }} without a call raises TypeError and {!! $hello !!} raises Error: a Closure cannot be printed"
-status = "planned"
+status = "covered"
 core = false
 tests = [
+    "crates/oxblade-capture/tests/conformance.rs::escaping_echo_without_a_call",
+    "crates/oxblade-capture/tests/conformance.rs::escaping_raw_echo_without_a_call",
     "conformance/fixtures/escaping.json#echo-without-a-call",
     "conformance/fixtures/escaping.json#raw-echo-without-a-call",
 ]
@@ -405,10 +500,16 @@ tests = [
 
 [[ability]]
 id = "capture.whitespace"
-upstream = "BladeCaptureDirective::close() returns the buffered body as an HtmlString: eight spaces before the body, a newline and twelve spaces after it, and eight spaces where @endcapture stands"
-status = "planned"
+upstream = "BladeCaptureDirective::close() returns the buffered body as an HtmlString: eight spaces before the body, a newline and twelve spaces after it, and the indentation of the compiled code where the block stands"
+status = "covered"
 core = true
 tests = [
+    "crates/oxblade-capture/src/lib.rs::the_pair_renders_laravel_s_bytes",
+    "crates/oxblade-capture/tests/conformance.rs::output_whitespace_around_the_block",
+    "crates/oxblade-capture/tests/conformance.rs::output_block_on_one_line",
+    "crates/oxblade-capture/tests/conformance.rs::output_empty_body",
+    "crates/oxblade-capture/tests/conformance.rs::output_crlf_line_endings",
+    "crates/oxblade-capture/tests/conformance.rs::directives_spaces_around_name_and_arguments",
     "conformance/fixtures/output.json#whitespace-around-the-block",
     "conformance/fixtures/output.json#block-on-one-line",
     "conformance/fixtures/output.json#empty-body",
@@ -419,23 +520,32 @@ tests = [
 [[ability]]
 id = "capture.deferred"
 upstream = "the body runs when the closure is called, not where the block stands"
-status = "planned"
+status = "covered"
 core = true
-tests = ["conformance/fixtures/output.json#never-called-never-rendered"]
+tests = [
+    "crates/oxblade-capture/tests/conformance.rs::output_never_called_never_rendered",
+    "conformance/fixtures/output.json#never-called-never-rendered",
+]
 
 [[ability]]
 id = "capture.body-control-flow"
 upstream = "directives inside the body: @if, @foreach and the loop variable over the parameters"
-status = "planned"
+status = "covered"
 core = true
-tests = ["conformance/fixtures/output.json#control-flow-inside-the-body"]
+tests = [
+    "crates/oxblade-capture/tests/conformance.rs::output_control_flow_inside_the_body",
+    "conformance/fixtures/output.json#control-flow-inside-the-body",
+]
 
 [[ability]]
 id = "capture.body-stacks"
 upstream = "@push and @prepend inside the body run on every call; the body reads the stacks as they are at the call"
-status = "planned"
+status = "covered"
 core = false
 tests = [
+    "crates/oxblade-capture/tests/conformance.rs::output_push_inside_the_body_runs_per_call",
+    "crates/oxblade-capture/tests/conformance.rs::output_prepend_inside_the_body",
+    "crates/oxblade-capture/tests/conformance.rs::output_body_reads_a_stack",
     "conformance/fixtures/output.json#push-inside-the-body-runs-per-call",
     "conformance/fixtures/output.json#prepend-inside-the-body",
     "conformance/fixtures/output.json#body-reads-a-stack",
@@ -444,9 +554,11 @@ tests = [
 [[ability]]
 id = "capture.body-once"
 upstream = "@once inside the body runs on the first call, and an explicit key is shared with the caller"
-status = "planned"
+status = "covered"
 core = false
 tests = [
+    "crates/oxblade-capture/tests/conformance.rs::output_once_inside_the_body_runs_on_the_first_call",
+    "crates/oxblade-capture/tests/conformance.rs::output_once_explicit_key_shared_with_the_caller",
     "conformance/fixtures/output.json#once-inside-the-body-runs-on-the-first-call",
     "conformance/fixtures/output.json#once-explicit-key-shared-with-the-caller",
 ]
@@ -454,9 +566,12 @@ tests = [
 [[ability]]
 id = "capture.body-include"
 upstream = "a captured body can include a view, which receives the captured arguments"
-status = "planned"
+status = "covered"
 core = false
-tests = ["conformance/fixtures/targets.json#body-includes-a-view"]
+tests = [
+    "crates/oxblade-capture/tests/conformance.rs::targets_body_includes_a_view",
+    "conformance/fixtures/targets.json#body-includes-a-view",
+]
 
 [[ability]]
 id = "capture.body-section"
@@ -465,6 +580,10 @@ status = "diverged"
 core = false
 reason = "oxblade renders a captured body in a renderer of its own, which starts with empty sections, so section and fragment directives inside a captured body are a compile error at their span, and sections defined by a view included from the body do not reach the enclosing view. Laravel registers them on the view factory at call time. One other case and none of Filament's three captures needs it (oxblade design note, issue 56)."
 tests = [
+    "crates/oxblade-capture/tests/conformance.rs::output_section_inside_the_body",
+    "crates/oxblade-capture/tests/conformance.rs::output_section_read_inside_the_body",
+    "crates/oxblade-capture/tests/conformance.rs::output_fragment_inside_the_body",
+    "crates/oxblade-capture/tests/conformance.rs::output_include_with_section_inside_the_body",
     "conformance/fixtures/output.json#section-inside-the-body",
     "conformance/fixtures/output.json#section-read-inside-the-body",
     "conformance/fixtures/output.json#fragment-inside-the-body",
@@ -483,9 +602,12 @@ reason = "The body of a captured block is ordinary PHP in upstream, so it can by
 [[ability]]
 id = "target.variable"
 upstream = "the target is a PHP variable; it may hold view data before the block"
-status = "planned"
+status = "covered"
 core = true
-tests = ["conformance/fixtures/targets.json#target-shadows-view-data"]
+tests = [
+    "crates/oxblade-capture/tests/conformance.rs::targets_target_shadows_view_data",
+    "conformance/fixtures/targets.json#target-shadows-view-data",
+]
 
 [[ability]]
 id = "target.non-name"
@@ -494,6 +616,8 @@ status = "diverged"
 core = false
 reason = "The target is a name. To keep closures in a map, capture each into a name and build the map with @let; to append, do the same with a list."
 tests = [
+    "crates/oxblade-capture/tests/conformance.rs::targets_array_index_target",
+    "crates/oxblade-capture/src/header.rs::rejects_what_is_not_a_target_or_a_parameter",
     "conformance/fixtures/targets.json#array-index-target",
     "conformance/fixtures/targets.json#append-and-property-targets",
 ]
@@ -501,9 +625,12 @@ tests = [
 [[ability]]
 id = "target.passed-on"
 upstream = "the closure is a value: it can be passed to an @include, reaches an include without being passed, and is a component prop"
-status = "planned"
+status = "covered"
 core = true
 tests = [
+    "crates/oxblade-capture/tests/conformance.rs::targets_passed_into_an_include",
+    "crates/oxblade-capture/tests/conformance.rs::targets_passes_implicitly_into_an_include",
+    "crates/oxblade-capture/tests/conformance.rs::targets_passed_to_a_component",
     "conformance/fixtures/targets.json#passed-into-an-include",
     "conformance/fixtures/targets.json#passes-implicitly-into-an-include",
     "conformance/fixtures/targets.json#passed-to-a-component",
@@ -512,32 +639,43 @@ tests = [
 [[ability]]
 id = "target.in-container"
 upstream = "the closure can be stored in an array and called through its key"
-status = "planned"
+status = "covered"
 core = false
-tests = ["conformance/fixtures/targets.json#stored-in-a-map"]
+tests = [
+    "crates/oxblade-capture/tests/conformance.rs::targets_stored_in_a_map",
+    "conformance/fixtures/targets.json#stored-in-a-map",
+]
 
 [[ability]]
 id = "target.include-boundary"
 upstream = "a capture defined in an included view does not exist in the view that included it"
-status = "planned"
+status = "covered"
 core = false
-tests = ["conformance/fixtures/targets.json#include-definition-does-not-leak"]
+tests = [
+    "crates/oxblade-capture/tests/conformance.rs::targets_include_definition_does_not_leak",
+    "conformance/fixtures/targets.json#include-definition-does-not-leak",
+]
 
 # ---- Errors -------------------------------------------------------------------------------------------------------
 
 [[ability]]
 id = "errors.before-definition"
 upstream = "calling the variable before the block: ErrorException, Undefined variable $hello"
-status = "planned"
+status = "covered"
 core = true
-tests = ["conformance/fixtures/errors.json#called-before-definition"]
+tests = [
+    "crates/oxblade-capture/tests/conformance.rs::errors_called_before_definition",
+    "conformance/fixtures/errors.json#called-before-definition",
+]
 
 [[ability]]
 id = "errors.in-body"
 upstream = "an undefined variable in the body raises ErrorException when the closure is called, and never when it is not"
-status = "planned"
+status = "covered"
 core = true
 tests = [
+    "crates/oxblade-capture/tests/conformance.rs::errors_undefined_variable_in_a_called_body",
+    "crates/oxblade-capture/tests/conformance.rs::output_never_called_never_rendered",
     "conformance/fixtures/errors.json#undefined-variable-in-a-called-body",
     "conformance/fixtures/output.json#never-called-never-rendered",
 ]

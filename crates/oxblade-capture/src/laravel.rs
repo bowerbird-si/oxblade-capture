@@ -17,7 +17,7 @@ use oxblade_laravel::try_register_blade_extensions;
 /// use oxblade_capture::laravel::CaptureServiceProvider;
 /// use oxblade_laravel::{BladeEngine, BladeServiceProvider};
 ///
-/// # async fn boot() -> Result<(), Box<dyn std::error::Error>> {
+/// # async fn boot() -> laravel::Result<()> {
 /// let app = Application::configure()
 ///     .with_providers(|providers| {
 ///         providers.add(BladeServiceProvider::new(|_| BladeEngine::new()));
@@ -33,6 +33,6 @@ pub struct CaptureServiceProvider;
 
 impl ServiceProvider for CaptureServiceProvider {
     fn config(&self, config: &mut Config, _env: &Env) {
-        try_register_blade_extensions(config, |builder, _config| oxblade_capture::extend(builder));
+        try_register_blade_extensions(config, |builder, _config| crate::extend(builder));
     }
 }
