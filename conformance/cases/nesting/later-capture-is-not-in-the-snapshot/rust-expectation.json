@@ -1,5 +1,5 @@
 {
   "mode": "error",
   "phase": "render",
-  "contains": "undefined variable or constant `b`"
+  "contains": "unknown function `b`"
 }

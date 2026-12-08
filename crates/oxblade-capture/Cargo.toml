@@ -14,7 +14,21 @@ repository.workspace = true
 homepage.workspace = true
 authors.workspace = true
 
+[features]
+default = []
+# The Laravel for Rust service provider.
+laravel = ["dep:laravel-rust", "dep:oxblade-laravel"]
+
 [dependencies]
+laravel-rust = { version = "0.2", default-features = false, optional = true }
+oxblade = { git = "https://github.com/bowerbird-si/oxblade", rev = "d02cc3a87d86318ad6befe1d4fe70a0e83ad4b88" }
+oxblade-laravel = { git = "https://github.com/bowerbird-si/oxblade", rev = "d02cc3a87d86318ad6befe1d4fe70a0e83ad4b88", optional = true }
+
+[dev-dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt"] }
 
 [lints]
 workspace = true
