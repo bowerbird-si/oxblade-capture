@@ -1,0 +1,68 @@
+tagline = "Inline partials with parameters for oxblade: @capture stores a block in a variable and the template calls it later."
+lead = "Rust port of ryangjchandler/blade-capture-directive. A captured block keeps the variables of the place where it was defined, takes arguments like a function, and returns trusted HTML. Its output is compared with fixtures that PHP itself produced."
+install = "cargo add --git https://github.com/bowerbird-si/oxblade-capture"
+
+[[feature]]
+title = "Same bytes as PHP"
+text = "The directive writes the whitespace of PHP's compiled code. 87 of 96 conformance cases share a template with Laravel and pass, byte for byte where the engines agree."
+
+[[feature]]
+title = "Parameters with defaults"
+text = "`@capture(hello, name, greeting = 'Hello')` declares parameters; arguments fill them from the left and a missing one takes its default, a Rust Blade expression evaluated on each call."
+
+[[feature]]
+title = "The scope of the definition"
+text = "A call renders the body over a copy of the variables that were visible where the block stood, including loop variables of that moment."
+
+[[feature]]
+title = "A block is a value"
+text = "Store it in a map, pass it to an include or a component, call it from an expression. The body is rendered in a renderer of its own, within the engine's limits."
+
+[[feature]]
+title = "Laravel for Rust provider"
+text = "The `laravel` feature adds `CaptureServiceProvider`, which registers the pair with the application's Blade engine."
+
+[[example]]
+title = "Define a block and call it twice"
+text = "Register the directive, then render a template that stores a greeting and calls it."
+lang = "rust"
+code = """
+use oxblade::engine::Environment;
+use oxblade::loader::MemoryLoader;
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let engine = oxblade_capture::extend(Environment::builder(MemoryLoader::new()))?.build();
+    let html = engine.render_str(
+        concat!(
+            "@capture(hello, name, greeting = 'Hello')\\n",
+            "    {{ greeting }}, {{ name }}!\\n",
+            "@endcapture\\n",
+            "{{ hello('world') }}\\n",
+        ),
+        Default::default(),
+    )?;
+    println!("{}", html.trim_end());
+    Ok(())
+}
+"""
+
+[[example]]
+title = "Register the directive in a Laravel for Rust application"
+text = "Add the provider next to the Blade provider."
+lang = "rust"
+code = """
+use laravel::Application;
+use oxblade_capture::laravel::CaptureServiceProvider;
+use oxblade_laravel::{BladeEngine, BladeServiceProvider};
+
+async fn boot() -> laravel::Result<()> {
+    let app = Application::configure()
+        .with_providers(|providers| {
+            providers.add(BladeServiceProvider::new(|_| BladeEngine::new()));
+            providers.add(CaptureServiceProvider);
+        })
+        .create();
+    app.boot().await?;
+    Ok(())
+}
+"""

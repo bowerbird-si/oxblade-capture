@@ -1,11 +1,13 @@
 # oxblade-capture
 
-Rust port of [`ryangjchandler/blade-capture-directive`](https://github.com/ryangjchandler/blade-capture-directive): `@capture` and `@endcapture` for oxblade, inline partials that a template stores in a variable and calls later with arguments. Community package, not affiliated with Laravel.
+Store a block of a Blade template in a variable with `@capture`, then call it later with arguments: an inline partial that sees the variables of the place where it was defined.
 
-The package is in development and is not released. Its PHP oracle and coverage matrix exist; the directive
-waits for template closures in oxblade ([bowerbird-si/oxblade#56](https://github.com/bowerbird-si/oxblade/issues/56)).
+Rust port of [`ryangjchandler/blade-capture-directive`](https://github.com/ryangjchandler/blade-capture-directive) for [oxblade](https://oss.bowerbird.si/oxblade/), with the bytes PHP renders as the reference. Community package, not affiliated with Laravel.
 
 | If you want to… | Read |
 | --- | --- |
-| Know what the package does and what is ready | [Getting started](getting-started.md) |
-| See the Rust Blade form of each PHP construct | [Migrating from PHP](migrating-from-php.md) |
+| Install the package and render a first capture | [Getting started](getting-started.md) |
+| Build list rows, badges, a set of partials or a block for another view | [Cookbook](cookbook.md) |
+| Move a template from the PHP package | [Migrating from PHP](migrating-from-php.md) |
+| Understand a diagnostic or whitespace around a block | [Troubleshooting](troubleshooting.md) |
+| Know what is escaped and what is trusted | [Security](security.md) |

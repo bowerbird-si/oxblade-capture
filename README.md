@@ -1,37 +1,49 @@
 # oxblade-capture
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-capture/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-capture/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](docs/index.md) [![PHP parity: partial](https://img.shields.io/badge/parity-partial%20%C2%B7%2096%20fixtures-yellow?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/rust-secure-code/safety-dance/)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-capture/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-capture/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://github.com/bowerbird-si/oxblade-capture/blob/main/docs/index.md) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%2096%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/oxblade-capture/blob/main/crates/oxblade-capture/src/lib.rs)
 <!-- /kit:badges -->
 
-Rust port of [`ryangjchandler/blade-capture-directive`](https://github.com/ryangjchandler/blade-capture-directive): `@capture` and `@endcapture` for oxblade, inline partials that a template stores in a variable and calls later with arguments. Community package, not affiliated with Laravel.
+Rust port of [`ryangjchandler/blade-capture-directive`](https://github.com/ryangjchandler/blade-capture-directive): `@capture` and `@endcapture` for [oxblade](https://oss.bowerbird.si/oxblade/), inline partials that a template stores in a variable and calls later with arguments. Community package, not affiliated with Laravel.
 
-It is built to render the same bytes as the PHP package on Laravel 13, checked against fixtures that PHP itself
-produces.
-
-**Status:** in development, not released, and nothing renders yet. Two things exist today: the PHP oracle
-(96 cases with the bytes or the error class Laravel 13 produces for each) and the coverage matrix in
-[`parity.toml`](parity.toml). The directive itself waits for template closures in oxblade
-([bowerbird-si/oxblade#56](https://github.com/bowerbird-si/oxblade/issues/56)), its design is accepted, and
-the engine work is scheduled for oxblade 0.3.4. No ability is covered until then.
+It renders the same bytes as the PHP package on Laravel 13. A conformance suite compares it with fixtures that PHP itself produced: 96 cases, 87 of them with the same template in Rust Blade.
 
 ## Quick start
 
+Add the crate, then register the directive where the application builds its engine:
+
 ```toml
 [dependencies]
+oxblade = { git = "https://github.com/bowerbird-si/oxblade", rev = "d02cc3a87d86318ad6befe1d4fe70a0e83ad4b88" }
 oxblade-capture = { git = "https://github.com/bowerbird-si/oxblade-capture" }
 ```
 
 ```rust
-//! Quick start: the README shows this program, and CI builds and runs it.
+use oxblade::engine::Environment;
+use oxblade::loader::MemoryLoader;
 
-fn main() {
-    println!("oxblade-capture {}", oxblade_capture::version());
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let engine = oxblade_capture::extend(Environment::builder(MemoryLoader::new()))?.build();
+    let html = engine.render_str(
+        concat!(
+            "@capture(hello, name, greeting = 'Hello')\n",
+            "    {{ greeting }}, {{ name }}!\n",
+            "@endcapture\n",
+            "{{ hello('world') }}\n",
+        ),
+        Default::default(),
+    )?;
+    assert_eq!(html, "Hello, world!\n\n            \n");
+    println!("{}", html.trim_end());
+    Ok(())
 }
 ```
 
-The same program is [`crates/oxblade-capture/examples/quickstart.rs`](crates/oxblade-capture/examples/quickstart.rs);
-CI builds and runs it. It only prints the version until the directive exists.
+```text
+Hello, world!
+```
+
+The same program is [`crates/oxblade-capture/examples/quickstart.rs`](crates/oxblade-capture/examples/quickstart.rs); CI builds and runs it. The assertion holds the exact bytes: after the text comes the whitespace the PHP directive's compiled code adds, which the port reproduces.
 
 ## PHP parity
 
@@ -40,89 +52,53 @@ Follows [ryangjchandler/blade-capture-directive](https://github.com/ryangjchandl
 
 | Parity level | Abilities | Covered | Diverged | Planned | PHP fixtures | Last verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| partial | 51 | 0 | 12 | 39 | 96 | 2026-12-05 |
+| full | 51 | 39 | 12 | 0 | 96 | 2026-12-08 |
 
 Fixtures are generated by PHP itself: PHP 8.4, laravel/framework v13.45.0, ryangjchandler/blade-capture-directive v1.1.1, spatie/laravel-package-tools 1.93.3.
 
-Every ability is listed in [`parity.toml`](parity.toml), with the tests that cover it or the reason it differs.
+Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/oxblade-capture/blob/main/parity.toml), with the tests that cover it or the reason it differs.
 <!-- /kit:parity -->
 
 ## Differences from PHP
 
-Twelve abilities of the PHP package will not be ported as they are. Each is a `diverged` row in
-[`parity.toml`](parity.toml), and most have PHP's own output as a fixture. They are design decisions made
-before the implementation; the conformance tests will prove the port's side of each. The other 39 abilities
-are planned without a difference.
+Twelve abilities of the PHP package are not ported as they are. Each is a `diverged` row in [`parity.toml`](parity.toml), with a test that shows what the port does instead.
 
-- **Default values.** PHP accepts only constant expressions and stops with a fatal error on a call. The port
-  evaluates a default as a Rust Blade expression on each call, in the scope captured at the definition. A
-  closure with several parameters is a compile error there, and PHP constants such as `PHP_EOL` have no
-  equivalent: write the value.
-- **Named arguments.** `$hello(b: 'y')` is not built. Pass the arguments in order.
+- **Default values.** PHP accepts only constant expressions and stops with a fatal error on anything else. The port evaluates a default as a Rust Blade expression on each call, in the scope captured at the definition: literals, maps and calls work, and a closure with several parameters is a compile error. PHP constants such as `PHP_EOL` have no equivalent: write the value.
+- **Named arguments.** `$hello(b: 'y')` is not built. Pass the arguments in order; the defaults fill the rest from the left.
 - **Variadic parameters.** `...$rest` is not built. Pass a list and iterate it in the body.
-- **Type declarations and by-reference parameters.** `int $n` and `&$x` are not built. Template values are
-  dynamic, so a value of the wrong type fails in the expression that uses it, and the body cannot write back
-  to a variable of the caller.
-- **A parameter named `args`.** PHP stops with a fatal error, because the package keeps a variable of its
-  own with that name. In the port, `args` is an ordinary parameter name.
-- **A view variable named `args`.** PHP hides it inside every captured block, for the same reason. The port
-  keeps it visible.
-- **Objects in the captured scope.** The copy is of the bindings. PHP shares an object with the scope it was
-  captured from, so a later change to it shows inside the block. Rust Blade has only data, so the port copies
-  the binding and a map changed after the definition is not seen either.
-- **Recursion.** A PHP closure can call itself only through a shared object, and PHP has no stack guard. The
-  port has no shared objects, so the same template fails with an undefined variable, and oxblade's view depth
-  limit bounds every other chain of calls.
-- **Sections and fragments inside a captured body.** PHP registers a `@section` in the body when the closure
-  is called, and `@yield` inside the body reads the view's sections. oxblade renders a captured body in a
-  renderer of its own, which starts with empty sections, so section and fragment directives inside a captured
-  body are a compile error at their span, and sections defined by a view included from the body do not reach
-  the enclosing view.
-- **PHP code inside a body.** The body is ordinary PHP upstream and can end the buffer that captures it or
-  write around it. The port runs the body as Rust Blade only.
-- **Any target but a name.** `@capture($parts['a'])`, an append and an object property are assignment targets
-  in PHP. The target is a name in the port: capture into a name, then build the map or the list with `@let`.
-
-- **Default values.** PHP accepts only constant expressions and stops with a fatal error on a function call.
-  The port evaluates a default as a Rust Blade expression on each call, in the scope captured at the
-  definition. PHP constants such as `PHP_EOL` have no equivalent: write the value.
-- **Named arguments.** `$hello(b: 'y')` has no Rust Blade form. Pass the arguments in order.
-- **Variadic parameters.** `...$rest` has no equivalent. Pass a list and iterate it in the body.
-- **Type declarations and by-reference parameters.** `int $n` and `&$x` have no equivalent. Template values
-  are dynamic, so a value of the wrong type fails in the expression that uses it.
-- **A parameter named `args`.** PHP stops with a fatal error, because the package keeps a variable of its
-  own with that name. In the port, `args` is an ordinary parameter name.
-- **A view variable named `args`.** PHP hides it inside every captured block, for the same reason. The port
-  keeps it visible.
-- **Sections inside a captured body.** PHP registers a `@section` in the body when the closure is called.
-  oxblade renders a captured body in a renderer of its own, so section and fragment directives inside a
-  captured body are a compile error at their span.
-- **An array as the target.** `@capture($parts['a'])` has no equivalent. Capture into a name and build the
-  map with `@let`.
-- **A capture that calls itself.** PHP runs until the stack is exhausted. The port stops with oxblade's view
-  depth limit error.
-- **The container alias.** The PHP package declares a `BladeCaptureDirective` alias for a facade class it
-  does not ship. The port has no alias.
+- **Type declarations and by-reference parameters.** `int $n` and `&$x` are not built. Template values are dynamic, so a value of the wrong type fails in the expression that uses it, and the body cannot write back to a variable of the caller.
+- **A parameter named `args`.** PHP stops with a fatal error, because the package keeps a variable of its own with that name. In the port, `args` is an ordinary parameter name.
+- **A view variable named `args`.** PHP hides it inside every captured block, for the same reason, and fails when the block prints it. The port keeps it visible.
+- **Objects in the captured scope.** PHP shares an object with the scope it was captured from, so a later change to it shows inside the block. Rust Blade has only data: the port copies the binding, and a map changed after the definition is not seen either.
+- **Recursion.** A PHP closure can call itself only through a shared object, and PHP has no stack guard. The port has no shared objects, so the same template stops when the body calls the name it does not have, and oxblade's view depth limit bounds every other chain of calls.
+- **Sections and fragments inside a captured body.** PHP registers a `@section` in the body when the closure is called, and `@yield` inside the body reads the view's sections. oxblade renders a captured body in a renderer of its own, which starts with empty sections, so section and fragment directives inside a captured body are a compile error at their span, and sections defined by a view included from the body do not reach the enclosing view.
+- **PHP code inside a body.** The body is ordinary PHP upstream and can end the buffer that captures it or write around it. The port runs the body as Rust Blade only.
+- **Any target but a name.** `@capture($parts['a'])`, an append and an object property are assignment targets in PHP. The target is a name in the port: capture into a name, then build the map or the list with `@let`.
 
 ## Installation and configuration
 
-The crate is not published. The Git dependency in the quick start installs the scaffold only, which has no
-directive yet. When template closures reach an oxblade release, this section gets the Cargo line and the
-registration code.
+`oxblade_capture::extend` registers `@capture` and `@endcapture` on an `EnvironmentBuilder`. It returns an error when a directive of another kind already uses one of the two names; registering the pair again replaces the earlier registration. The package has no options and no configuration.
+
+With the `laravel` feature, `oxblade_capture::laravel::CaptureServiceProvider` does the registration for a Laravel for Rust application. Add it and `oxblade_laravel::BladeServiceProvider` to the application's providers. [Getting started](docs/getting-started.md) shows both.
+
+The directive needs template closures, which oxblade has from its first release that includes them. The revision in the quick start is that state of the engine.
 
 ## Compatibility
 
 <!-- kit:compatibility -->
-| Crate | Framework | MSRV |
-| --- | --- | --- |
-| `oxblade-capture` | none | 1.99 |
+| Crate | Framework | Lowest supported | Latest tested | MSRV |
+| --- | --- | --- | --- | --- |
+| `oxblade-capture` | `laravel-rust` 0.2 | 0.2.0 | 0.2.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-1 tests · 96 PHP fixtures (counted by `kit readme`)
+102 tests · 96 PHP fixtures (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
+## Related packages
+
+- [`oxblade`](https://github.com/bowerbird-si/oxblade) ([docs](https://oss.bowerbird.si/oxblade/)): the Blade engine that renders captured blocks through template closures.
 <!-- /kit:related -->
 
 ## Contributing
