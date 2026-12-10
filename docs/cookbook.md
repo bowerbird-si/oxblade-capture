@@ -2,7 +2,7 @@
 
 Recipes for the jobs a captured block is made for: a partial that a list calls for every row, a partial with optional arguments, a set of partials kept in a map, and a block handed to another view.
 
-Every template below is rendered by `tests/cookbook.rs`, which compares the exact bytes. The listings here leave out trailing whitespace, which the directive's compiled code adds on every line; the tests hold the real bytes.
+Every template below is rendered by `tests/cookbook.rs`, which compares the exact bytes. The listings here leave out trailing whitespace, which the directive's compiled code adds around the body; the tests hold the real bytes.
 
 ## A row partial called in a loop
 

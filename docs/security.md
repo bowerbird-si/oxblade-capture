@@ -10,7 +10,7 @@ A captured block is template code that runs later. This page says who may write 
 
 **Echoes inside a body escape strings.** `{{ value }}` inside a captured body escapes a string, exactly as outside one: markup in the string comes out as text. A value that the application already marked as trusted HTML prints as it is, as everywhere in oxblade.
 
-**A call returns a trusted HTML fragment.** `{{ hello('world') }}` prints the body's markup unescaped, because a call returns trusted HTML, as PHP's `HtmlString` does. The fragment is made for an HTML body. It is not escaped for an attribute, a URL or a script: a capture placed in an attribute is inserted as it is, so put one there only when its body escapes every value it prints.
+**A call returns a trusted HTML fragment.** `{{ hello('world') }}` prints the body's markup unescaped, because a call returns trusted HTML, as PHP's `HtmlString` does. Use a capture in HTML body content. It is not escaped for an attribute, a URL or a script: inserted there, its bytes go in as they are, even when the body escapes the values it prints, because that escaping leaves spaces and `=` untouched. Encode data for the destination separately.
 
 **Raw echoes stay the engine's rule.** `{!! … !!}` prints a value unescaped only when the value is trusted HTML; oxblade rejects it for an ordinary string. The package adds nothing there and takes nothing away.
 
@@ -23,7 +23,7 @@ A captured block is template code that runs later. This page says who may write 
 ## What the application is responsible for
 
 - **The arguments passed to a block.** Arguments are data. A block that echoes them with `{{ }}` escapes strings; one that echoes them raw does what the template says.
-- **Where a result is placed.** A capture's result is trusted HTML. An attribute, a URL or a script needs its own escaping, which a captured body does not provide.
+- **Where a result is placed.** A capture's result is trusted HTML for body content. An attribute, a URL or a script needs its own encoding, which a captured body does not provide.
 - **Registration.** `extend` registers two names on the engine. A host that lets applications or packages register directives decides who may use the names `capture` and `endcapture`.
 
 ## Reporting a vulnerability
