@@ -53,8 +53,7 @@ Two rules the engine's tests must pin down:
 - **The closer keeps Laravel's policy.** `@endcapture(1,2)` is accepted and the arguments are dropped, where a
   region closer rejects them.
 
-The engine work is merged. Until its release is on crates.io, the crate's dependency points at the engine's
-`main`, and the release pull request switches it to the version.
+The engine work is merged, and the crate builds on the published engine, oxblade 0.5.
 
 ## Template syntax
 

@@ -5,13 +5,13 @@ Register the directive on an oxblade environment, write a block with `@capture`,
 ## Prerequisites
 
 - An application that renders templates with [oxblade](https://oss.bowerbird.si/oxblade/).
-- An oxblade version with template closures. Until the release that includes them is on crates.io, the dependency points at the engine's repository.
+- An oxblade 0.5 environment. The crate enables none of the engine's optional features: the application chooses them.
 
 ## Install
 
 ```toml
 [dependencies]
-oxblade = { git = "https://github.com/bowerbird-si/oxblade", rev = "d02cc3a87d86318ad6befe1d4fe70a0e83ad4b88" }
+oxblade = "0.5"
 oxblade-capture = { git = "https://github.com/bowerbird-si/oxblade-capture" }
 ```
 

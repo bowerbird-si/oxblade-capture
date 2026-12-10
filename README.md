@@ -14,7 +14,7 @@ Add the crate, then register the directive where the application builds its engi
 
 ```toml
 [dependencies]
-oxblade = { git = "https://github.com/bowerbird-si/oxblade", rev = "d02cc3a87d86318ad6befe1d4fe70a0e83ad4b88" }
+oxblade = "0.5"
 oxblade-capture = { git = "https://github.com/bowerbird-si/oxblade-capture" }
 ```
 
@@ -81,7 +81,7 @@ Twelve abilities of the PHP package are not ported as they are. Each is a `diver
 
 With the `laravel` feature, `oxblade_capture::laravel::CaptureServiceProvider` does the registration for a Laravel for Rust application. Add it and `oxblade_laravel::BladeServiceProvider` to the application's providers. [Getting started](docs/getting-started.md) shows both.
 
-The directive needs template closures, which oxblade has from its first release that includes them. The revision in the quick start is that state of the engine.
+The directive registers through `EnvironmentBuilder::closure_directive`, which the engine has since oxblade 0.3.7; this release is tested with 0.5. The crate enables none of the engine's optional features: the application chooses them.
 
 ## Compatibility
 
