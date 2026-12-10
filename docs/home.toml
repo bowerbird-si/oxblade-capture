@@ -22,6 +22,10 @@ text = "Store it in a map, pass it to an include or a component, call it from an
 title = "Laravel for Rust provider"
 text = "The `laravel` feature adds `CaptureServiceProvider`, which registers the pair with the application's Blade engine."
 
+[[feature]]
+title = "Bounded execution and safe escaping"
+text = "Echoes inside the block still escape strings, recursive call chains stop at oxblade's depth limit, and every call charges the render's work and output budgets."
+
 [[example]]
 title = "Define a block and call it twice"
 text = "Register the directive, then render a template that stores a greeting and calls it."
@@ -44,6 +48,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("{}", html.trim_end());
     Ok(())
 }
+"""
+
+[[example]]
+title = "Defaults and row partials in a template"
+text = "Define an inline partial with an optional default argument and invoke it inside a loop."
+lang = "blade"
+code = """
+@capture(badge, text, kind = 'info')
+    <span class="badge badge-{{ kind }}">{{ text }}</span>
+@endcapture
+
+{{ badge('New') }}
+{{ badge('Beta', 'warning') }}
 """
 
 [[example]]

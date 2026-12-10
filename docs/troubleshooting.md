@@ -1,12 +1,20 @@
 # Troubleshooting
 
-Each entry starts with what you see: a diagnostic with its span, or output that is not what you expected. The messages are the engine's and the package's own, at the version this page documents.
+Diagnose `@capture` syntax errors, arity and scope errors, section restrictions and PHP-compatible whitespace.
 
 ## `@capture` needs a name as its target
 
 **Cause.** The first argument of the opener is not a name, as in `@capture(partials['a'], n)`. The target is a name in the port.
 
-**Fix.** Capture into a name, then build the map or the list: `@capture(a, n) … @endcapture`, then `@let(partials = { a: a })`.
+**Fix.** Capture into a plain name first, then build the map or list with `@let`:
+
+```blade
+@capture(greet, name)
+    <p>Hello, {{ name }}</p>
+@endcapture
+@let(partials = { greet: greet })
+{{ partials['greet']('world') }}
+```
 
 ## `@capture` needs its target in parentheses
 

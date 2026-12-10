@@ -1,6 +1,6 @@
 # Migrating from PHP
 
-Each construct of ryangjchandler/blade-capture-directive next to its form in Rust Blade, every deliberate difference with what to do instead, and the traps a template meets on the way.
+Maps `ryangjchandler/blade-capture-directive` syntax and differences to oxblade-capture and `oxblade migrate`.
 
 The page moves a template from the PHP package, on Laravel, to `oxblade-capture`, on oxblade. The templates of the conformance suite go through the same change: 87 of its 96 cases render the same bytes in both engines.
 
@@ -16,6 +16,24 @@ PHP registers the two directives through Composer package discovery. In Rust the
 [Getting started](getting-started.md) shows both. The PHP package also declares a container alias, `BladeCaptureDirective`, for a class it does not ship. The port has no alias.
 
 ## The block
+
+Side by side, PHP Blade capture definitions and calls drop the `$` prefix in oxblade:
+
+```blade
+{{-- PHP Blade (ryangjchandler/blade-capture-directive) --}}
+@capture($badge, $text, $kind = 'info')
+    <span class="badge-{{ $kind }}">{{ $text }}</span>
+@endcapture
+{{ $badge('New') }}
+```
+
+```blade
+{{-- oxblade (oxblade-capture) --}}
+@capture(badge, text, kind = 'info')
+    <span class="badge-{{ kind }}">{{ text }}</span>
+@endcapture
+{{ badge('New') }}
+```
 
 Rust Blade writes a variable without `$`. The directives keep their names and their shape.
 

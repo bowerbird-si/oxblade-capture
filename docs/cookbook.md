@@ -1,6 +1,6 @@
 # Cookbook
 
-Recipes for the jobs a captured block is made for: a partial that a list calls for every row, a partial with optional arguments, a set of partials kept in a map, and a block handed to another view.
+Tested oxblade-capture recipes for loop row partials, default parameters, maps of partials and cross-view blocks.
 
 Every template below is rendered by `tests/cookbook.rs`, which compares the exact bytes. The listings here leave out trailing whitespace, which the directive's compiled code adds around the body; the tests hold the real bytes.
 

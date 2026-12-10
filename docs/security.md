@@ -1,6 +1,6 @@
 # Security
 
-A captured block is template code that runs later. This page says who may write that code, what the package and the engine enforce, and what stays with the application.
+Trust boundaries, HTML escaping, render limits and application responsibilities when using `@capture` in oxblade.
 
 ## Scope: templates you trust
 

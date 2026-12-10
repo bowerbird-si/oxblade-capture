@@ -1,13 +1,30 @@
 # oxblade-capture
 
-Store a block of a Blade template in a variable with `@capture`, then call it later with arguments: an inline partial that sees the variables of the place where it was defined.
+Store a Blade block in a variable with `@capture` and call it later with arguments as an inline partial in oxblade.
 
 Rust port of [`ryangjchandler/blade-capture-directive`](https://github.com/ryangjchandler/blade-capture-directive) for [oxblade](https://oss.bowerbird.si/oxblade/), with the bytes PHP renders as the reference. Community package, not affiliated with Laravel.
 
+## Start
+
 | If you want to… | Read |
 | --- | --- |
-| Install the package and render a first capture | [Getting started](getting-started.md) |
-| Build list rows, badges, a set of partials or a block for another view | [Cookbook](cookbook.md) |
-| Move a template from the PHP package | [Migrating from PHP](migrating-from-php.md) |
-| Understand a diagnostic or whitespace around a block | [Troubleshooting](troubleshooting.md) |
-| Know what is escaped and what is trusted | [Security](security.md) |
+| Install the crate, register `@capture` and render a first block | [Getting started](getting-started.md) |
+
+## Cookbook
+
+| If you want to… | Read |
+| --- | --- |
+| Build list rows, badges with defaults, maps of partials or blocks for another view | [Cookbook](cookbook.md) |
+
+## Reference
+
+| If you want to… | Read |
+| --- | --- |
+| Diagnose compile errors, scope traps and whitespace around captured blocks | [Troubleshooting](troubleshooting.md) |
+| Review escaping, trusted HTML scope and render budget bounds | [Security](security.md) |
+
+## Migrating
+
+| If you want to… | Read |
+| --- | --- |
+| Move templates and migrator config from `ryangjchandler/blade-capture-directive` | [Migrating from PHP](migrating-from-php.md) |
