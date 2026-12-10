@@ -12,7 +12,7 @@ Register the directive on an oxblade environment, write a block with `@capture`,
 ```toml
 [dependencies]
 oxblade = "0.5"
-oxblade-capture = { git = "https://github.com/bowerbird-si/oxblade-capture" }
+oxblade-capture = "0.1"
 ```
 
 ## A first capture
@@ -52,7 +52,7 @@ Enable the crate's `laravel` feature and add two providers to the application. T
 
 ```toml
 [dependencies]
-oxblade-capture = { git = "https://github.com/bowerbird-si/oxblade-capture", features = ["laravel"] }
+oxblade-capture = { version = "0.1", features = ["laravel"] }
 ```
 
 ```rust
