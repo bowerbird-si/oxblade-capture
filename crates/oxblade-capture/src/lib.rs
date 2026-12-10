@@ -29,19 +29,24 @@ const CLOSE: &str = "endcapture";
 /// `Blade::directive` when the package is discovered. Laravel for Rust has no package discovery,
 /// so call this where the application builds its engine:
 ///
-/// ```no_run
+/// ```
 /// use oxblade::engine::Environment;
 /// use oxblade::loader::MemoryLoader;
 ///
-/// # fn main() -> Result<(), Box<dyn std::error::Error>> {
-/// let engine = oxblade_capture::extend(Environment::builder(MemoryLoader::new()))?.build();
-/// let html = engine.render_str(
-///     "@capture(hello, name, greeting = 'Hello')\n    {{ greeting }}, {{ name }}!\n@endcapture\n{{ hello('world') }}",
-///     Default::default(),
-/// )?;
-/// assert_eq!(html, "Hello, world!\n\n            \n");
-/// # Ok(())
-/// # }
+/// fn main() -> Result<(), Box<dyn std::error::Error>> {
+///     let engine = oxblade_capture::extend(Environment::builder(MemoryLoader::new()))?.build();
+///     let html = engine.render_str(
+///         concat!(
+///             "@capture(hello, name, greeting = 'Hello')\n",
+///             "    {{ greeting }}, {{ name }}!\n",
+///             "@endcapture\n",
+///             "{{ hello('world') }}\n",
+///         ),
+///         Default::default(),
+///     )?;
+///     assert_eq!(html, "Hello, world!\n\n            \n");
+///     Ok(())
+/// }
 /// ```
 ///
 /// Registering the pair again replaces the earlier registration. The names are case-sensitive,
@@ -112,5 +117,50 @@ mod tests {
             "{error}"
         );
         assert!(error.to_string().contains("target"), "{error}");
+    }
+
+    #[test]
+    fn a_default_is_read_from_its_own_bytes() {
+        for (opener, expected) in [
+            ("f, n = 123 , other = 0", "[123|0]"),
+            ("f, n = 'é'  , other = 0", "[é|0]"),
+        ] {
+            let template = format!(
+                "@capture({opener})\n    [{{{{ n }}}}|{{{{ other }}}}]\n@endcapture\n{{{{ f() }}}}\n"
+            );
+            assert_eq!(
+                render(&template).unwrap(),
+                format!("{expected}\n\n            \n"),
+                "{opener}"
+            );
+        }
+    }
+
+    #[test]
+    fn comments_in_the_opener_are_not_syntax() {
+        assert_eq!(
+            render(concat!(
+                "@capture(f, a = 1/* , note */, b = 2 /* | */)\n",
+                "    [{{ a }}|{{ b }}]\n",
+                "@endcapture\n",
+                "{{ f() }}\n",
+            ))
+            .unwrap(),
+            "[1|2]\n\n            \n"
+        );
+    }
+
+    #[test]
+    fn names_use_the_engine_s_identifier_rules() {
+        assert_eq!(
+            render(concat!(
+                "@capture(café, prénom)\n",
+                "    Bonjour, {{ prénom }} !\n",
+                "@endcapture\n",
+                "{{ café('Ada') }}\n",
+            ))
+            .unwrap(),
+            "Bonjour, Ada !\n\n            \n"
+        );
     }
 }

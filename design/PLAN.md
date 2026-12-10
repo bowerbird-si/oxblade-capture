@@ -73,14 +73,17 @@ Rust Blade writes variables without `$`, so the directive keeps PHP's shape and 
 The package parses the opener text itself, as upstream does. The grammar is deliberately narrow, because a
 tokeniser that only counts brackets and quotes cannot split every Rust expression at a comma.
 
-1. **Target.** The text up to the first top-level comma is the target. It must be a name: ASCII letters,
-   digits or `_`, not starting with a digit. Anything else is a compile error at the target.
+1. **Target.** The text up to the first top-level comma is the target. It must be a name, by the
+   engine's identifier rules: a letter or `_`, then letters, digits or `_`. Anything else is a compile
+   error at the target.
 2. **Parameters.** The rest is a comma-separated list, split at commas that are not inside quotes,
-   parentheses, brackets or braces. A trailing comma is allowed. An empty item before that comma is an error.
+   comments, parentheses, brackets or braces. A trailing comma is allowed. An empty item before that
+   comma is an error.
 3. **A parameter** is `name` or `name = default`. Names follow the target's rule and may not repeat. The
    default is Rust Blade expression text with no top-level comma: a closure with several parameters is not
    allowed there, and the error says so. An empty default is an error.
-4. **Strings** use Rust's rules: `'it\'s'`, `"x,y)"`, and a newline inside a double-quoted string.
+4. **Strings and comments** are skipped as the engine skips them: `'it\'s'`, `"x,y)"`, a newline inside a
+   double-quoted string, `// …` to the end of the line and `/* … */`.
 5. **Effective arity.** Every position up to the last parameter without a default is mandatory, as in PHP:
    `f(a = 'A', b)` requires two arguments.
 6. **When it fails.** At compile time, in every branch, with the error at the offending text.

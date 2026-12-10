@@ -2,7 +2,7 @@
 
 Recipes for the jobs a captured block is made for: a partial that a list calls for every row, a partial with optional arguments, a set of partials kept in a map, and a block handed to another view.
 
-Every template below is rendered by `tests/cookbook.rs`, which compares the bytes with the output shown here. Each recipe renders with the directive registered on the engine, as in [Getting started](getting-started.md).
+Every template below is rendered by `tests/cookbook.rs`, which compares the exact bytes. The listings here leave out trailing whitespace, which the directive's compiled code adds on every line; the tests hold the real bytes.
 
 ## A row partial called in a loop
 
@@ -21,14 +21,14 @@ Every template below is rendered by `tests/cookbook.rs`, which compares the byte
 
 ```text
 <ul>
-            
+
     <li>0. tea</li>
 
-            
-                
+
+
     <li>1. coffee</li>
 
-            
+
 </ul>
 ```
 
@@ -51,16 +51,16 @@ Every template below is rendered by `tests/cookbook.rs`, which compares the byte
 ```text
 <span class="badge badge-info">New</span>
 
-            
-        
+
+
     <span class="badge badge-warning">Beta</span>
 
-            
+
 ```
 
-**How it works.** A parameter written `name = default` may be left out at the call. The default is a Rust Blade expression that the engine evaluates on each call, in the scope the block captured. Arguments fill the parameters from the left, so a later parameter cannot be skipped: `badge('text', kind: 'warning')` has no form. Pass the arguments in order.
+**How it works.** A parameter written `name = default` may be left out at the call. The default is a Rust Blade expression that the engine evaluates on each call, in the scope the block captured. Arguments fill the parameters from the left, so a later parameter cannot be skipped: pass the arguments in order.
 
-**Escaping.** `{{ text }}` inside the body escapes, as anywhere else. `New` and `Beta` are plain text; markup passed to the block comes out escaped.
+**Escaping.** `{{ text }}` and `{{ kind }}` inside the body escape strings, as anywhere else: markup in an argument comes out as text. The result of the call is the trusted HTML fragment the body produced.
 
 ## Partials kept in a map
 
@@ -82,17 +82,17 @@ Every template below is rendered by `tests/cookbook.rs`, which compares the byte
 ```text
 <p>Hello, Ada.</p>
 
-                    
+
     <p>Goodbye, Ada.</p>
 
-            
-                
+
+
     <p>Hello, Linus.</p>
 
-                    
+
     <p>Goodbye, Linus.</p>
 
-            
+
 ```
 
 **How it works.** A captured block is a value. It can be stored in a map or a list and called through its key, and the map can hold blocks with different parameters.
@@ -121,10 +121,10 @@ The view `card.blade.html`:
 
 ```text
 <section>
-        
+
     <h2>Captured blocks are values.</h2>
 
-            
+
 </section>
 ```
 

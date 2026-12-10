@@ -58,47 +58,71 @@ const CARD: &str = concat!(
     "@include('card', { heading: heading })\n",
 );
 
+const ROW_HTML: &str = "<ul>\n            \n    <li>0. tea</li>\n\n            \n            \n    <li>1. coffee</li>\n\n            \n</ul>\n";
+
+const BADGE_HTML: &str = "<span class=\"badge badge-info\">New</span>\n\n            \n        \n    <span class=\"badge badge-warning\">Beta</span>\n\n            \n";
+
+const MAP_HTML: &str = "<p>Hello, Ada.</p>\n\n                    \n    <p>Goodbye, Ada.</p>\n\n            \n            \n    <p>Hello, Linus.</p>\n\n                    \n    <p>Goodbye, Linus.</p>\n\n            \n";
+
+const CARD_HTML: &str =
+    "<section>\n        \n    <h2>Captured blocks are values.</h2>\n\n            \n</section>\n";
+
 #[test]
 fn a_row_partial_called_in_a_loop() {
-    assert_eq!(
-        render(ROW),
-        "<ul>\n            \n    <li>0. tea</li>\n\n            \n            \n    <li>1. coffee</li>\n\n            \n</ul>\n"
-    );
+    assert_eq!(render(ROW), ROW_HTML);
 }
 
 #[test]
 fn a_partial_with_a_default() {
-    assert_eq!(
-        render(BADGE),
-        "<span class=\"badge badge-info\">New</span>\n\n            \n        \n    <span class=\"badge badge-warning\">Beta</span>\n\n            \n"
-    );
+    assert_eq!(render(BADGE), BADGE_HTML);
 }
 
 #[test]
 fn partials_kept_in_a_map() {
-    assert_eq!(
-        render(MAP),
-        "<p>Hello, Ada.</p>\n\n                    \n    <p>Goodbye, Ada.</p>\n\n            \n            \n    <p>Hello, Linus.</p>\n\n                    \n    <p>Goodbye, Linus.</p>\n\n            \n"
-    );
+    assert_eq!(render(MAP), MAP_HTML);
 }
 
 #[test]
 fn a_capture_passed_to_an_included_view() {
-    assert_eq!(
-        render(CARD),
-        "<section>\n        \n    <h2>Captured blocks are values.</h2>\n\n            \n</section>\n"
-    );
+    assert_eq!(render(CARD), CARD_HTML);
     assert_eq!(
         fs::read_to_string(Path::new(VIEWS).join("card.blade.html")).unwrap(),
         "<section>\n{{ heading() }}\n</section>\n"
     );
 }
 
+/// The output listing the cookbook gives after a template.
+fn listed_output<'a>(docs: &'a str, template: &str) -> &'a str {
+    let after = docs
+        .split_once(template)
+        .expect("the cookbook shows the template")
+        .1;
+    let (_, listing) = after
+        .split_once("```text\n")
+        .expect("an output listing follows the template");
+    listing.split_once("\n```").expect("the listing ends").0
+}
+
+/// An output as the cookbook lists it: trailing whitespace left out on every line.
+fn listed(html: &str) -> String {
+    html.lines().map(str::trim_end).collect::<Vec<_>>().join("\n")
+}
+
 #[test]
-fn the_cookbook_shows_these_templates() {
+fn the_cookbook_shows_these_templates_and_outputs() {
     let docs =
         fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/cookbook.md")).unwrap();
-    for template in [ROW, BADGE, MAP, CARD] {
+    for (template, html) in [
+        (ROW, ROW_HTML),
+        (BADGE, BADGE_HTML),
+        (MAP, MAP_HTML),
+        (CARD, CARD_HTML),
+    ] {
         assert!(docs.contains(template), "docs/cookbook.md lacks {template:?}");
+        assert_eq!(
+            listed_output(&docs, template),
+            listed(html),
+            "the listing after {template:?}"
+        );
     }
 }

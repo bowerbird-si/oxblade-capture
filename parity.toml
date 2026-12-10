@@ -31,7 +31,7 @@ source = "self"
 
 [parity]
 level = "full"
-verified = 2026-12-08
+verified = 2026-12-10
 
 # One row per upstream ability. A `tests` entry of the form conformance/fixtures/<group>.json#<id>
 # names PHP's evidence for the row; the other entries name the Rust tests that check the port

@@ -84,7 +84,7 @@ Laravel for Rust has no package discovery, so the provider is not picked up on i
 
 **Parameters shadow the scope.** A parameter with the same name as a visible variable wins inside the body.
 
-**The result is trusted HTML.** `{{ hello('world') }}` prints the body's markup unescaped, because a call returns trusted HTML. Echoes inside the body still escape. [Security](security.md) has the details.
+**The result is trusted HTML.** `{{ hello('world') }}` prints the body's markup unescaped, because a call returns trusted HTML. Echoes inside the body escape strings, as anywhere else. [Security](security.md) has the details.
 
 **The name lives until the end of the view.** A block defined inside an `@if`, a loop or `@once` can be called after it, and a layout sees the blocks its child view defined. A block defined in an included view is not visible in the view that included it. A second `@capture` with the same name replaces the first.
 

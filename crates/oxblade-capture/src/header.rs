@@ -25,7 +25,7 @@ pub(super) fn parse(opener: &str) -> Parsed {
                     "{DIRECTIVE} needs a name as its target, and `{target}` is not one. Capture into a name, then build the map or the list with `@let`"
                 )
             },
-            offset: target_offset + (text.len() - target.trim_start().len()),
+            offset: target_offset + (text.len() - text.trim_start().len()),
         });
     }
     let mut parameters: Vec<ClosureParameter> = Vec::new();
@@ -42,7 +42,7 @@ pub(super) fn parse(opener: &str) -> Parsed {
                 offset,
             });
         }
-        let start = offset + (text.len() - trimmed.len());
+        let start = offset + (text.len() - text.trim_start().len());
         let Some((name, after)) = name_of(trimmed) else {
             return Err(ClosureHeaderError {
                 message: format!(
@@ -86,20 +86,60 @@ pub(super) fn parse(opener: &str) -> Parsed {
     }
     Ok(ClosureHeader {
         target: target.to_owned(),
-        target_offset: target_offset + (text.len() - target.trim_start().len()),
+        target_offset: target_offset + (text.len() - text.trim_start().len()),
         parameters,
     })
 }
 
+/// A comma or a bar of the opener that stands outside quotes, comments and brackets.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Mark {
+    Comma(usize),
+    Bar(usize),
+}
+
 /// Splits the opener at the commas that separate the target and the parameters.
 fn split(opener: &str) -> Result<Vec<(usize, &str)>, ClosureHeaderError> {
-    let bytes = opener.as_bytes();
+    let marks = marks(opener);
     let mut parts = Vec::new();
     let mut start = 0;
-    let mut depth = 0usize;
-    let mut quote = None;
     // The offset of a `|` that opened a closure's parameters and is not closed yet.
     let mut open_bar = None;
+    for (position, mark) in marks.iter().enumerate() {
+        match *mark {
+            Mark::Bar(at) => open_bar = open_bar.is_none().then_some(at),
+            Mark::Comma(at) => {
+                // A comma inside `|a, b|` would end the default here. A single `|` that is a
+                // bitwise operator has no closing bar after it.
+                if let Some(bar) = open_bar
+                    && marks[position + 1..]
+                        .iter()
+                        .any(|mark| matches!(mark, Mark::Bar(_)))
+                {
+                    return Err(ClosureHeaderError {
+                        message: format!(
+                            "{DIRECTIVE} does not take a closure with several parameters as a default: give it one parameter or compute the value before the block"
+                        ),
+                        offset: bar,
+                    });
+                }
+                open_bar = None;
+                parts.push((start, &opener[start..at]));
+                start = at + 1;
+            }
+        }
+    }
+    parts.push((start, &opener[start..]));
+    Ok(parts)
+}
+
+/// The commas and the bars of an opener that stand outside quotes, comments and brackets, in
+/// order. Quotes, comments and brackets are skipped as the engine skips them.
+fn marks(opener: &str) -> Vec<Mark> {
+    let bytes = opener.as_bytes();
+    let mut marks = Vec::new();
+    let mut depth = 0usize;
+    let mut quote = None;
     let mut index = 0;
     while let Some(&byte) = bytes.get(index) {
         if let Some(active) = quote {
@@ -113,78 +153,56 @@ fn split(opener: &str) -> Result<Vec<(usize, &str)>, ClosureHeaderError> {
                 b'\'' | b'"' => quote = Some(byte),
                 b'(' | b'[' | b'{' => depth += 1,
                 b')' | b']' | b'}' => depth = depth.saturating_sub(1),
-                b'|' if depth == 0 => {
-                    open_bar = if open_bar.is_none() { Some(index) } else { None };
+                b'/' if bytes.get(index + 1) == Some(&b'/') => {
+                    index += bytes[index..]
+                        .iter()
+                        .position(|byte| matches!(byte, b'\r' | b'\n'))
+                        .unwrap_or(bytes.len() - index);
                 }
-                b',' if depth == 0 => {
-                    // A comma inside `|a, b|` would end the default here. A single `|` that is
-                    // a bitwise operator has no closing bar after it.
-                    if let Some(at) = open_bar
-                        && closes_bar(&bytes[index + 1..])
-                    {
-                        return Err(ClosureHeaderError {
-                            message: format!(
-                                "{DIRECTIVE} does not take a closure with several parameters as a default: give it one parameter or compute the value before the block"
-                            ),
-                            offset: at,
-                        });
-                    }
-                    open_bar = None;
-                    parts.push((start, &opener[start..index]));
-                    start = index + 1;
+                b'/' if bytes.get(index + 1) == Some(&b'*') => {
+                    // A block comment that never closes runs to the end, as in the engine.
+                    index = bytes[index + 2..]
+                        .windows(2)
+                        .position(|window| window == b"*/")
+                        .map_or(bytes.len(), |at| index + 2 + at + 2)
+                        - 1;
                 }
+                b'|' if depth == 0 => marks.push(Mark::Bar(index)),
+                b',' if depth == 0 => marks.push(Mark::Comma(index)),
                 _ => {}
             }
         }
         index += 1;
     }
-    parts.push((start, &opener[start..]));
-    Ok(parts)
+    marks
 }
 
-/// Whether the rest of an opener holds another `|` outside quotes and brackets.
-fn closes_bar(rest: &[u8]) -> bool {
-    let mut depth = 0usize;
-    let mut quote = None;
-    let mut index = 0;
-    while let Some(&byte) = rest.get(index) {
-        if let Some(active) = quote {
-            if byte == b'\\' {
-                index += 1;
-            } else if byte == active {
-                quote = None;
-            }
-        } else {
-            match byte {
-                b'\'' | b'"' => quote = Some(byte),
-                b'(' | b'[' | b'{' => depth += 1,
-                b')' | b']' | b'}' => depth = depth.saturating_sub(1),
-                b'|' if depth == 0 => return true,
-                _ => {}
-            }
-        }
-        index += 1;
-    }
-    false
-}
-
-/// Whether `text` is a name: ASCII letters, digits or `_`, not starting with a digit.
-fn is_name(text: &str) -> bool {
-    let bytes = text.as_bytes();
-    !bytes.is_empty()
-        && !bytes[0].is_ascii_digit()
-        && bytes
-            .iter()
-            .all(|byte| byte.is_ascii_alphanumeric() || *byte == b'_')
-}
-
-/// Splits `name = default` or `name` into the name and the text that follows it.
+/// Splits `name = default` or `name` into the name and the text that follows it. A name follows
+/// the engine's identifiers: a letter or `_`, then letters, digits or `_`.
 fn name_of(text: &str) -> Option<(&str, &str)> {
-    let end = text
-        .find(|character: char| !(character.is_ascii_alphanumeric() || character == '_'))
+    let mut characters = text.char_indices();
+    let (_, first) = characters.next()?;
+    if !is_identifier_start(first) {
+        return None;
+    }
+    let end = characters
+        .find_map(|(index, character)| (!is_identifier_continue(character)).then_some(index))
         .unwrap_or(text.len());
     let (name, after) = text.split_at(end);
-    (is_name(name) && !name.is_empty()).then_some((name, after.trim_start()))
+    Some((name, after.trim_start()))
+}
+
+/// Whether `text` is a name and nothing else.
+fn is_name(text: &str) -> bool {
+    name_of(text).is_some_and(|(_, after)| after.is_empty())
+}
+
+fn is_identifier_start(character: char) -> bool {
+    character == '_' || character.is_alphabetic()
+}
+
+fn is_identifier_continue(character: char) -> bool {
+    character == '_' || character.is_alphanumeric()
 }
 
 #[cfg(test)]
@@ -261,5 +279,47 @@ mod tests {
         assert!(parse("f, a = |x| x + 1").is_ok());
         assert!(parse("f, a = || 1").is_ok());
         assert!(parse("f, a = x | y, b").is_ok());
+    }
+
+    #[test]
+    fn offsets_ignore_the_whitespace_after_a_parameter() {
+        let opener = "f, n = 123 , other = 0";
+        let header = parse(opener).unwrap();
+        assert_eq!(parameter(&header, 0).offset, 3);
+        assert_eq!(&opener[parameter(&header, 0).default.clone().unwrap()], "123");
+        assert_eq!(parameter(&header, 1).offset, 13);
+        assert_eq!(&opener[parameter(&header, 1).default.clone().unwrap()], "0");
+        let opener = "f, n = 'é'  , other = 0";
+        let header = parse(opener).unwrap();
+        assert_eq!(&opener[parameter(&header, 0).default.clone().unwrap()], "'é'");
+    }
+
+    #[test]
+    fn skips_comments_as_the_engine_does() {
+        let opener = "f, a = 1/* , note */, b = 2 /* | */";
+        let header = parse(opener).unwrap();
+        assert_eq!(header.parameters.len(), 2);
+        assert_eq!(
+            &opener[parameter(&header, 0).default.clone().unwrap()],
+            "1/* , note */"
+        );
+        assert_eq!(
+            &opener[parameter(&header, 1).default.clone().unwrap()],
+            "2 /* | */"
+        );
+        let header = parse("f, a = 1 // | ,\n , b = 2").unwrap();
+        assert_eq!(header.parameters.len(), 2);
+        assert_eq!(parameter(&header, 1).name, "b");
+        assert!(parse("f, a = 1//, |").is_ok());
+    }
+
+    #[test]
+    fn accepts_the_names_the_engine_accepts() {
+        let header = parse(" café , prénom , _x").unwrap();
+        assert_eq!(header.target, "café");
+        assert_eq!(header.target_offset, 1);
+        assert_eq!(header.parameters.len(), 2);
+        assert_eq!(parameter(&header, 0).name, "prénom");
+        assert_eq!(parameter(&header, 1).name, "_x");
     }
 }
