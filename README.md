@@ -92,7 +92,7 @@ The directive registers through `EnvironmentBuilder::closure_directive`, which t
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-102 tests · 96 PHP fixtures (counted by `kit readme`)
+101 tests · 96 PHP fixtures (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

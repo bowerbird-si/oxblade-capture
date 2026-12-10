@@ -75,15 +75,6 @@ fn style() -> ClosureStyle {
     }
 }
 
-/// The version of this crate.
-///
-/// ```
-/// assert!(!oxblade_capture::version().is_empty());
-/// ```
-pub fn version() -> &'static str {
-    env!("CARGO_PKG_VERSION")
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -95,11 +86,6 @@ mod tests {
 
     fn render(template: &str) -> oxblade::error::Result<String> {
         engine().render_str(template, Default::default())
-    }
-
-    #[test]
-    fn version_is_set() {
-        assert_eq!(version(), env!("CARGO_PKG_VERSION"));
     }
 
     #[test]
