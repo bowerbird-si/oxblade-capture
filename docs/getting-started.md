@@ -5,14 +5,14 @@ Register the directive on an oxblade environment, write a block with `@capture`,
 ## Prerequisites
 
 - An application that renders templates with [oxblade](https://oss.bowerbird.si/oxblade/).
-- An oxblade 0.5 environment. The crate enables none of the engine's optional features: the application chooses them.
+- An oxblade 0.6 environment. The crate enables none of the engine's optional features: the application chooses them.
 
 ## Install
 
 ```toml
 [dependencies]
-oxblade = "0.5"
-oxblade-capture = "0.1"
+oxblade = "0.6"
+oxblade-capture = "0.2"
 ```
 
 ## A first capture
@@ -52,7 +52,7 @@ Enable the crate's `laravel` feature and add two providers to the application. T
 
 ```toml
 [dependencies]
-oxblade-capture = { version = "0.1", features = ["laravel"] }
+oxblade-capture = { version = "0.2", features = ["laravel"] }
 ```
 
 ```rust

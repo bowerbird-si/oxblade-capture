@@ -1,6 +1,6 @@
 tagline = "Inline partials with parameters for oxblade: @capture stores a block in a variable and the template calls it later."
 lead = "Rust port of ryangjchandler/blade-capture-directive. A captured block keeps the variables of the place where it was defined, takes arguments like a function, and returns trusted HTML. Its output is compared with fixtures that PHP itself produced."
-install = "cargo add oxblade-capture"
+install = "cargo add oxblade-capture@0.2"
 
 [[feature]]
 title = "Same bytes as PHP"
