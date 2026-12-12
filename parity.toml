@@ -255,8 +255,8 @@ id = "call.named-arguments"
 upstream = "PHP 8 named arguments at the call: $hello(b: 'y')"
 status = "diverged"
 core = false
-reason = "Not built in this port. Named arguments would need new expression grammar and evaluator rules. Pass the arguments in order; the defaults fill the rest from the left."
-tests = ["conformance/fixtures/calls.json#named-arguments"]
+reason = "oxblade accepts argument labels but capture calls bind by position. Pass the arguments in order; the defaults fill the rest from the left."
+tests = ["crates/oxblade-capture/src/lib.rs::capture_calls_bind_labels_by_position", "conformance/fixtures/calls.json#named-arguments"]
 
 [[ability]]
 id = "call.variadic"
@@ -264,7 +264,7 @@ upstream = "a variadic parameter: @capture($f, ...$rest)"
 status = "diverged"
 core = false
 reason = "Not built in this port. Variadic binding is engine work that Rust Blade could add later. Pass a list and iterate it in the body."
-tests = ["conformance/fixtures/calls.json#variadic-parameter"]
+tests = ["crates/oxblade-capture/src/lib.rs::a_capture_rejects_a_variadic_parameter", "conformance/fixtures/calls.json#variadic-parameter"]
 
 [[ability]]
 id = "call.parameter-named-args"
@@ -284,6 +284,7 @@ status = "diverged"
 core = false
 reason = "Not built in this port. Template values are dynamic, and type checks at a closure's boundary are engine work that Rust Blade could add later. A value of the wrong type fails in the expression that uses it."
 tests = [
+    "crates/oxblade-capture/src/lib.rs::a_capture_rejects_a_parameter_type_declaration",
     "conformance/fixtures/calls.json#typed-parameter-accepts-coercible-value",
     "conformance/fixtures/calls.json#typed-parameter-rejects-other-type",
 ]
@@ -295,6 +296,7 @@ status = "diverged"
 core = false
 reason = "Not built in this port. Writing back to the caller is outside the template value model and needs its own migration path. Return what the body computes, or use a helper."
 tests = [
+    "crates/oxblade-capture/src/lib.rs::a_capture_rejects_a_by_reference_parameter",
     "conformance/fixtures/calls.json#by-reference-parameter",
     "conformance/fixtures/calls.json#by-reference-parameter-with-literal",
 ]
@@ -387,6 +389,7 @@ status = "diverged"
 core = false
 reason = "In PHP a capture recurses only through a shared object, because each definition copies the scope before later bindings exist, and PHP has no stack guard. Rust Blade has no shared objects, so the same template stops when the body calls the name it does not have. The engine's view depth limit bounds every other chain of calls."
 tests = [
+    "crates/oxblade-capture/src/lib.rs::calls_between_captures_consume_the_render_depth_budget",
     "crates/oxblade-capture/tests/conformance.rs::scope_first_capture_cannot_call_itself",
     "conformance/fixtures/scope.json#recursion-through-a-shared-object",
 ]
@@ -596,6 +599,7 @@ upstream = "PHP code inside a body can do anything PHP can: end the output buffe
 status = "diverged"
 core = false
 reason = "The body of a captured block is ordinary PHP in upstream, so it can bypass the buffer that captures it and write straight to the response. The port runs the body as Rust Blade only. PHP cannot record a fixture for this: the output escapes the oracle's result."
+tests = ["crates/oxblade-capture/src/lib.rs::a_capture_body_rejects_php"]
 
 # ---- Targets ------------------------------------------------------------------------------------------------------
 

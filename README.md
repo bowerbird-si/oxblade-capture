@@ -64,7 +64,7 @@ Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/oxbla
 Twelve abilities of the PHP package are not ported as they are. Each is a `diverged` row in [`parity.toml`](parity.toml) with its reason. PHP's own result stays as a fixture wherever PHP can record one, and a test renders the port's side wherever the port has a form to show.
 
 - **Default values.** PHP accepts only constant expressions and stops with a fatal error on anything else. The port evaluates a default as a Rust Blade expression on each call, in the scope captured at the definition: literals, maps and calls work, and a closure with several parameters is a compile error. PHP constants such as `PHP_EOL` have no equivalent: write the value.
-- **Named arguments.** `$hello(b: 'y')` is not built. Pass the arguments in order; the defaults fill the rest from the left.
+- **Named arguments.** oxblade accepts argument labels but capture calls bind by position. Pass the arguments in order; the defaults fill the rest from the left.
 - **Variadic parameters.** `...$rest` is not built. Pass a list and iterate it in the body.
 - **Type declarations and by-reference parameters.** `int $n` and `&$x` are not built. Template values are dynamic, so a value of the wrong type fails in the expression that uses it, and the body cannot write back to a variable of the caller.
 - **A parameter named `args`.** PHP stops with a fatal error, because the package keeps a variable of its own with that name. In the port, `args` is an ordinary parameter name.
@@ -92,7 +92,7 @@ The directive registers through `EnvironmentBuilder::closure_directive`, which t
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-107 tests · 96 PHP fixtures (counted by `kit readme`)
+114 tests · 96 PHP fixtures (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

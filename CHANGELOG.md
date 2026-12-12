@@ -6,6 +6,13 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-12
+
+### Fixed
+
+- Duplicate parameter checks use a hash set and preserve the first duplicate diagnostic.
+- Added Rust tests for documented PHP differences and enabled dependency checks for all features.
+
 ## [0.2.0] - 2026-12-11
 
 Requires `oxblade` 0.6, and with the `laravel` feature requires `oxblade-laravel` 0.6 and `laravel-rust` 0.3.

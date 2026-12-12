@@ -120,6 +120,79 @@ mod tests {
     }
 
     #[test]
+    fn capture_calls_bind_labels_by_position() {
+        let html = render(concat!(
+            "@capture(f, a = 'x', b = 'z')\n",
+            "[{{ a }}|{{ b }}]\n",
+            "@endcapture\n",
+            "{{ f(b: 'y') }}",
+        ))
+        .unwrap();
+        assert_eq!(html, "[y|z]\n\n            ");
+    }
+
+    #[test]
+    fn a_capture_rejects_a_variadic_parameter() {
+        let error = render("@capture(f, ...rest){{ rest }}@endcapture").unwrap_err();
+        assert!(
+            error.to_string().contains("`...rest` is not a parameter"),
+            "{error}"
+        );
+    }
+
+    #[test]
+    fn a_capture_rejects_a_parameter_type_declaration() {
+        let error = render("@capture(f, int n){{ n }}@endcapture").unwrap_err();
+        assert!(
+            error.to_string().contains("does not follow a parameter"),
+            "{error}"
+        );
+    }
+
+    #[test]
+    fn a_capture_rejects_a_by_reference_parameter() {
+        let error = render("@capture(f, &x){{ x }}@endcapture").unwrap_err();
+        assert!(error.to_string().contains("`&x` is not a parameter"), "{error}");
+    }
+
+    #[test]
+    fn a_capture_body_rejects_php() {
+        let error = render("@capture(f)@php echo 'outside'; @endphp@endcapture{{ f() }}").unwrap_err();
+        assert!(
+            error.to_string().contains("PHP is not supported in Rust Blade"),
+            "{error}"
+        );
+    }
+
+    #[test]
+    fn calls_between_captures_consume_the_render_depth_budget() {
+        use oxblade::engine::{Limits, Options};
+
+        let template = concat!(
+            "@capture(first)\nleaf\n@endcapture\n",
+            "@capture(second){{ first() }}@endcapture\n",
+            "@capture(third){{ second() }}@endcapture\n",
+            "{{ third() }}",
+        );
+        let at_depth = |depth| {
+            extend(
+                Environment::builder(MemoryLoader::new())
+                    .options(Options::default().with_limits(Limits::new().with_depth(depth))),
+            )
+            .unwrap()
+            .build()
+            .render_str(template, Default::default())
+        };
+        assert!(at_depth(4).unwrap().contains("leaf"));
+        let error = at_depth(3).unwrap_err();
+        assert_eq!(
+            error.limit_kind(),
+            Some(oxblade::error::LimitKind::Depth),
+            "{error}"
+        );
+    }
+
+    #[test]
     fn a_default_is_read_from_its_own_bytes() {
         for (opener, expected) in [
             ("f, n = 123 , other = 0", "[123|0]"),

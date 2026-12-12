@@ -3,6 +3,8 @@
 //! Upstream splits its expression at the first comma and leaves the rest to PHP's parser. The port
 //! reads the whole opener itself, because nothing parses it afterwards.
 
+use std::collections::HashSet;
+
 use oxblade::closures::{ClosureHeader, ClosureHeaderError, ClosureParameter};
 
 /// What [`parse`] returns.
@@ -28,7 +30,8 @@ pub(super) fn parse(opener: &str) -> Parsed {
             offset: target_offset + (text.len() - text.trim_start().len()),
         });
     }
-    let mut parameters: Vec<ClosureParameter> = Vec::new();
+    let mut names = HashSet::new();
+    let mut parameters = Vec::new();
     let mut rest = parts;
     while let Some((offset, text)) = rest.next() {
         let trimmed = text.trim();
@@ -51,7 +54,7 @@ pub(super) fn parse(opener: &str) -> Parsed {
                 offset: start,
             });
         };
-        if parameters.iter().any(|parameter| parameter.name == name) {
+        if !names.insert(name) {
             return Err(ClosureHeaderError {
                 message: format!("{DIRECTIVE} declares the parameter `{name}` twice"),
                 offset: start,
@@ -268,6 +271,25 @@ mod tests {
         assert!(error.message.contains("not a parameter"), "{error}");
         let error = parse("f, a b").unwrap_err();
         assert!(error.message.contains("does not follow a parameter"), "{error}");
+    }
+
+    #[test]
+    fn checks_many_distinct_parameters_and_reports_the_first_duplicate() {
+        use std::fmt::Write as _;
+
+        let mut opener = String::from("f");
+        for index in 0..100_000 {
+            write!(opener, ", p{index}").unwrap();
+        }
+        let header = parse(&opener).unwrap();
+        assert_eq!(header.parameters.len(), 100_000);
+        assert_eq!(header.parameters[99_999].name, "p99999");
+
+        let duplicate_offset = opener.len() + 2;
+        opener.push_str(", p0, p99999");
+        let error = parse(&opener).unwrap_err();
+        assert_eq!(error.offset, duplicate_offset);
+        assert_eq!(error.message, "`@capture` declares the parameter `p0` twice");
     }
 
     #[test]
