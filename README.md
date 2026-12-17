@@ -14,8 +14,8 @@ Add the crate, then register the directive where the application builds its engi
 
 ```toml
 [dependencies]
-oxblade = "0.6"
-oxblade-capture = "0.2"
+oxblade = "0.7"
+oxblade-capture = "0.3"
 ```
 
 ```rust
@@ -88,7 +88,7 @@ The directive registers through `EnvironmentBuilder::closure_directive`, which t
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `oxblade-capture` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
+| `oxblade-capture` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
