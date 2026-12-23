@@ -1,7 +1,7 @@
 # oxblade-capture
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-capture/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-capture/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/oxblade-capture?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/oxblade-capture) [![docs.rs](https://img.shields.io/docsrs/oxblade-capture?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/oxblade-capture) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%2096%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/oxblade-capture/blob/main/crates/oxblade-capture/src/lib.rs)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/oxblade-capture/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/oxblade-capture/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/oxblade-capture?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/oxblade-capture) [![docs.rs](https://img.shields.io/docsrs/oxblade-capture?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/oxblade-capture) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%2096%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/oxblade-capture/blob/main/crates/oxblade-capture/src/lib.rs) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Rust port of [`ryangjchandler/blade-capture-directive`](https://github.com/ryangjchandler/blade-capture-directive): `@capture` and `@endcapture` for [oxblade](https://oss.bowerbird.si/oxblade/), inline partials that a template stores in a variable and calls later with arguments. Community package, not affiliated with Laravel.
@@ -14,8 +14,8 @@ Add the crate, then register the directive where the application builds its engi
 
 ```toml
 [dependencies]
-oxblade = "0.7"
-oxblade-capture = "0.3"
+oxblade = "0.8"
+oxblade-capture = "0.4"
 ```
 
 ```rust
@@ -81,14 +81,14 @@ Twelve abilities of the PHP package are not ported as they are. Each is a `diver
 
 With the `laravel` feature, `oxblade_capture::laravel::CaptureServiceProvider` does the registration for a Laravel for Rust application. Add it and `oxblade_laravel::BladeServiceProvider` to the application's providers. [Getting started](docs/getting-started.md) shows both.
 
-The directive registers through `EnvironmentBuilder::closure_directive`, which the engine has since oxblade 0.3.7; this release is tested with 0.6. The crate enables none of the engine's optional features: the application chooses them.
+The directive registers through `EnvironmentBuilder::closure_directive`, which the engine has since oxblade 0.3.7; this release is tested with 0.8. The crate enables none of the engine's optional features: the application chooses them.
 
 ## Compatibility
 
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `oxblade-capture` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
+| `oxblade-capture` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
