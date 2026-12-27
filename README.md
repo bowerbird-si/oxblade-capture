@@ -14,8 +14,8 @@ Add the crate, then register the directive where the application builds its engi
 
 ```toml
 [dependencies]
-oxblade = "0.8"
-oxblade-capture = "0.4"
+oxblade = "0.9"
+oxblade-capture = "0.5"
 ```
 
 ```rust
@@ -81,14 +81,14 @@ Twelve abilities of the PHP package are not ported as they are. Each is a `diver
 
 With the `laravel` feature, `oxblade_capture::laravel::CaptureServiceProvider` does the registration for a Laravel for Rust application. Add it and `oxblade_laravel::BladeServiceProvider` to the application's providers. [Getting started](docs/getting-started.md) shows both.
 
-The directive registers through `EnvironmentBuilder::closure_directive`, which the engine has since oxblade 0.3.7; this release is tested with 0.8. The crate enables none of the engine's optional features: the application chooses them.
+The directive registers through `EnvironmentBuilder::closure_directive`, which the engine has since oxblade 0.3.7; this release is tested with 0.9. The crate enables none of the engine's optional features: the application chooses them.
 
 ## Compatibility
 
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `oxblade-capture` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
+| `oxblade-capture` | `laravel-rust` 0.7 | 0.7.0 | 0.7.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
